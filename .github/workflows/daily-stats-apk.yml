@@ -40,11 +40,8 @@ jobs:
           npx cap add android
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26 $R/mipmap-*/ic_launcher_foreground.png
-          for p in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            d=$R/mipmap-${p%%:*}; s=${p##*:}
-            convert icon-512.png -resize ${s}x${s} $d/ic_launcher.png
-            cp $d/ic_launcher.png $d/ic_launcher_round.png
-          done
+          npm i sharp
+          node -e "const s=require('sharp'),fs=require('fs');(async()=>{for(const [d,n] of Object.entries({mdpi:48,hdpi:72,xhdpi:96,xxhdpi:144,xxxhdpi:192})){const o='$R/mipmap-'+d;await s('icon-512.png').resize(n,n).toFile(o+'/ic_launcher.png');fs.copyFileSync(o+'/ic_launcher.png',o+'/ic_launcher_round.png')}})()"
           npx cap sync android
       - name: Build
         env:
