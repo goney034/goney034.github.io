@@ -201,7 +201,7 @@ td{padding:6px 4px}td input{border-radius:10px;padding:10px 2px;transition:borde
 .pitem .top{justify-content:flex-start;gap:10px}.pitem .top .mut:last-child{margin-inline-start:auto}
 #srTable tr[data-k]{cursor:pointer}#srTable .srm td{font-weight:600}#srTable .sre td{background:var(--soft);font-size:13px}#srTable .srd td.nm{padding-inline-start:14px}.chev{transition:transform .2s ease-out;width:1em;height:1em}.chev.on{transform:rotate(180deg)}#srTable td.nm{white-space:nowrap}
 #srTable{font-size:12.5px}#srTable th{padding:8px 2px;font-size:12px}#srTable td{padding:6px 2px}#srTable td.nm{padding-inline-start:6px}
-.fxcv{width:100%;max-width:420px;aspect-ratio:680/450;border-radius:20px;display:block;margin-inline:auto;touch-action:none}.fxcv:focus-visible{outline:3px solid var(--acc)}#fxGrid .fxl{margin:12px 0 4px;font-size:13px}button[hidden],.fxb{cursor:pointer}.fxb{margin-top:8px;-webkit-tap-highlight-color:transparent}.fxb{max-width:none;border-radius:12px;box-shadow:0 6px 14px -8px rgba(30,60,120,.6)}#stDarkRow[hidden],#thWrap[hidden],#fxDemo[hidden],.fxcv[hidden]{display:none!important}
+:root{--g1:5px;--g2:8px;--g3:13px;--g4:21px;--g5:34px;--g6:55px}main{padding:var(--g3) var(--g3) var(--g5)}.card{padding:var(--g4) var(--g3);margin-bottom:var(--g3);border-radius:var(--g4)}.card h2{font-size:19px;margin:0 0 var(--g3);gap:var(--g2)}.row{gap:var(--g2)}.btn{min-height:var(--g6);border-radius:var(--g3);padding:var(--g3) var(--g4)}.btn.sm{min-height:var(--g5);padding:5px var(--g3);border-radius:var(--g2)}input,select{min-height:var(--g6);border-radius:var(--g3)}table input,table select{min-height:var(--g5)}textarea{min-height:89px;border-radius:var(--g3)}.seg{padding:var(--g1);border-radius:var(--g3);margin-bottom:var(--g3)}.seg button{min-height:var(--g5);border-radius:var(--g2)}.pitem,.pdh{padding:var(--g3) var(--g3)}.modal .sheet{padding:var(--g4) var(--g3)}.fxb{height:var(--g6);aspect-ratio:auto!important;border-radius:var(--g3)}.fxcv{width:100%;max-width:420px;aspect-ratio:680/450;border-radius:20px;display:block;margin-inline:auto;touch-action:none}.fxcv:focus-visible{outline:3px solid var(--acc)}#fxGrid .fxl{margin:12px 0 4px;font-size:13px}button[hidden],.fxb{cursor:pointer}.fxb{margin-top:8px;-webkit-tap-highlight-color:transparent}.fxb{max-width:none;box-shadow:0 6px 14px -8px rgba(30,60,120,.6)}#stDarkRow[hidden],#thWrap[hidden],#fxDemo[hidden],.fxcv[hidden]{display:none!important}
 /* ---------- motion: transform/opacity only, 120-300ms, ease-out; all off under reduced-motion ---------- */
 @keyframes mUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
@@ -924,8 +924,8 @@ const isDark=()=>document.documentElement.classList.contains('dark');
 /* live(): rAF loop drawing one widget into a canvas band; runs only while on screen */
 function live(cv,view,fn){
  const ctx=cv.getContext('2d'),V=PRISM.VIEW;let raf=0,vis=true,dead=false,last=0;
- cv.style.aspectRatio=V.w+'/'+view.h;
- const fit=()=>{const dpr=Math.min(devicePixelRatio||1,1.75),w=Math.min(cv.clientWidth||340,900);cv.width=Math.round(w*dpr);cv.height=Math.round(cv.width*view.h/V.w)};
+ if(!view.fix)cv.style.aspectRatio=V.w+'/'+view.h;
+ const fit=()=>{const dpr=Math.min(devicePixelRatio||1,1.75),w=Math.min(cv.clientWidth||340,900);if(view.fix)view.h=V.w*view.fix/w;cv.width=Math.round(w*dpr);cv.height=Math.round(cv.width*view.h/V.w)};
  fit();const ro=new ResizeObserver(fit);ro.observe(cv);
  const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis&&!raf&&!dead){last=0;raf=requestAnimationFrame(draw)}});io.observe(cv);
  function draw(now){raf=0;if(dead||!vis)return;
@@ -1015,7 +1015,7 @@ $('#fxDemo').addEventListener('toggle',e=>{
 /* glass action buttons: copy / send / register — they drive the original (hidden) buttons */
 const {glass:gG,cap:gC,txt:gT,icon:gI,doneContent:gD,bubbles:gB,seg:gS,eob:gE,lerp:gL,CX:gX}=PRISM.X;
 PRISM.W.gb=(c,u,o)=>{
- const Y=259,wB=680,h=88,eio=PRISM.eio,back=eio(gS(u,2.2,2.55));
+ const h=o.vh,Y=215+h/2,wB=680,eio=PRISM.eio,back=eio(gS(u,2.2,2.55));
  const mo=gE(gS(u,.35,.65))*(1-back),w=gL(wB,250,mo)*(1-.03*(o.press||0)),fk=eio(gS(u,.05,.4))*(1-back);
  gG(c,{shapes:m=>m.roundRect(gX-w/2,Y-h/2,w,h,gL(26,44,mo)),k:0,bb:[20,Y-60,700,Y+60],fill:{col:o.fill,frac:fk,x0:gX-w/2,x1:gX+w/2},glow:fk*.6,smoke:0});
  const a0=PRISM.clamp(1-gS(u,.2,.35)+gS(u,2.3,2.55)),lw=o.label.length*16;
@@ -1033,9 +1033,9 @@ function gbtn(id,icn,done,col,place){
  const row=btn.parentElement.classList.contains('row')&&btn.parentElement.children.length>1?btn.parentElement:btn;
  place==='b'?row.before(cv):row.after(cv);btn.hidden=true;if(row!==btn)row.style.marginTop='8px';
  const st={u:-1,press:0,down:false};
- const L=live(cv,{y:215,h:88,oy:col==='g'?1100:860},(c,now,dt)=>{st.press+=((st.down?1:0)-st.press)*Math.min(1,dt*20);
+ const view={y:215,h:88,fix:55,oy:col==='g'?1100:860},L=live(cv,view,(c,now,dt)=>{st.press+=((st.down?1:0)-st.press)*Math.min(1,dt*20);
   if(st.u>=0){st.u+=dt*1.5;if(st.u>2.7)st.u=-1}
-  PRISM.W.gb(c,st.u,{label,icon:icn,done,fill:col==='g'?[16,120,70]:[24,70,170],press:st.press})});
+  PRISM.W.gb(c,st.u,{label,icon:icn,done,fill:col==='g'?[16,120,70]:[24,70,170],press:st.press,vh:view.h})});
  const fire=()=>{if(st.u>=0&&st.u<1)return;FX.lt='';btn.click();if(!GB_ERR.test(FX.lt||''))st.u=0};
  cv.onclick=fire;cv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fire()}};
  cv.onpointerdown=()=>{st.down=true};cv.onpointerup=cv.onpointerleave=cv.onpointercancel=()=>{st.down=false};
