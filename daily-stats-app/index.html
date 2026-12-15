@@ -1015,7 +1015,7 @@ $('#fxDemo').addEventListener('toggle',e=>{
 /* glass action buttons: copy / send / register — they drive the original (hidden) buttons */
 const {glass:gG,cap:gC,txt:gT,icon:gI,doneContent:gD,bubbles:gB,seg:gS,eob:gE,lerp:gL,CX:gX}=PRISM.X;
 PRISM.W.gb=(c,u,o)=>{
- const Y=263,wB=680,h=96,eio=PRISM.eio,back=eio(gS(u,2.2,2.55));
+ const Y=259,wB=680,h=88,eio=PRISM.eio,back=eio(gS(u,2.2,2.55));
  const mo=gE(gS(u,.35,.65))*(1-back),w=gL(wB,250,mo)*(1-.03*(o.press||0)),fk=eio(gS(u,.05,.4))*(1-back);
  gG(c,{shapes:m=>m.roundRect(gX-w/2,Y-h/2,w,h,gL(26,44,mo)),k:0,bb:[20,Y-60,700,Y+60],fill:{col:o.fill,frac:fk,x0:gX-w/2,x1:gX+w/2},glow:fk*.6,smoke:0});
  const a0=PRISM.clamp(1-gS(u,.2,.35)+gS(u,2.3,2.55)),lw=o.label.length*16;
@@ -1031,9 +1031,9 @@ function gbtn(id,icn,done,col,place){
  const label=btn.textContent.replace(/\s+/g,' ').trim(),cv=document.createElement('canvas');
  cv.className='fxcv fxb';cv.setAttribute('role','button');cv.tabIndex=0;cv.setAttribute('aria-label',label);
  const row=btn.parentElement.classList.contains('row')&&btn.parentElement.children.length>1?btn.parentElement:btn;
- place==='b'?row.before(cv):row.after(cv);btn.hidden=true;
+ place==='b'?row.before(cv):row.after(cv);btn.hidden=true;if(row!==btn)row.style.marginTop='8px';
  const st={u:-1,press:0,down:false};
- const L=live(cv,{y:215,h:96,oy:col==='g'?1100:860},(c,now,dt)=>{st.press+=((st.down?1:0)-st.press)*Math.min(1,dt*20);
+ const L=live(cv,{y:215,h:88,oy:col==='g'?1100:860},(c,now,dt)=>{st.press+=((st.down?1:0)-st.press)*Math.min(1,dt*20);
   if(st.u>=0){st.u+=dt*1.5;if(st.u>2.7)st.u=-1}
   PRISM.W.gb(c,st.u,{label,icon:icn,done,fill:col==='g'?[16,120,70]:[24,70,170],press:st.press})});
  const fire=()=>{if(st.u>=0&&st.u<1)return;FX.lt='';btn.click();if(!GB_ERR.test(FX.lt||''))st.u=0};
@@ -1042,7 +1042,7 @@ function gbtn(id,icn,done,col,place){
  GBL.push({L,cv,btn});
 }
 function fxBtns(){
- GBL.splice(0).forEach(g=>{g.L.stop();g.cv.remove();g.btn.hidden=false});
+ GBL.splice(0).forEach(g=>{g.L.stop();g.cv.remove();g.btn.hidden=false;g.btn.parentElement.style.marginTop=''});
  if(fxOn())GBS.forEach(a=>gbtn(...a));
 }
 fxBtns();
