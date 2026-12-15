@@ -1199,7 +1199,7 @@ function rSplit(){
  $('#custBox').innerHTML=cl.length?cl.map(c=>{const xs=S.sch.filter(x=>x.person===c.id),t=xs.reduce((s,x)=>s+x.qty,0),dn=xs.filter(x=>x.done).reduce((s,x)=>s+x.qty,0),v=xs.reduce((s,x)=>s+x.qty*(x.price||0),0);
   return `<div class="item"><div class="top"><b><span class="tag wait" style="font-size:14px">${fa(c.code)}</span> ${esc(c.name)}</b><span class="mut">${fa(t)} عدد</span></div>
   <div class="bal"><div>تحویل‌شده<b>${fa(dn)}</b></div><div>در انتظار<b>${fa(t-dn)}</b></div><div>ارزش کل<b>${money(v)}</b></div></div>
-  <div class="row" style="margin-top:8px"><button class="btn pri sm" data-cshow="${c.code}">خروجی‌ها</button><button class="btn sm" data-cuse="${c.id}">ثبت برای او</button><button class="btn sm" data-cren="${c.id}"><svg class="i"><use href="#i-edit"/></svg></button><button class="btn bad sm" data-cdel="${c.id}">حذف</button></div></div>`}).join('')
+  <div class="row" style="margin-top:8px"><button class="btn pri sm" data-cshow="${c.code}">خروجی‌ها</button><button class="btn sm" data-cuse="${c.id}">ثبت</button><button class="btn sm" data-cren="${c.id}"><svg class="i"><use href="#i-edit"/></svg></button><button class="btn bad sm" data-cdel="${c.id}">حذف</button></div></div>`}).join('')
   :'<div class="empty">هنوز مشتری ثبت نشده. با نوشتن نام در فرم بالا، خودکار کد می‌گیرد.</div>';
 }
 $('#custBox').addEventListener('click',e=>{const t=e.target;
