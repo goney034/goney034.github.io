@@ -104,10 +104,6 @@ function card(t,app){
   if(app.featured)c.append(el("span",{class:"badge",text:t.feat}));
   c.append(el("div",{class:"head"},el("img",{src:app.icon,alt:"",width:88,height:88}),el("div",{},el("h2",{text:tr(app.name)}),el("p",{text:tr(app.tagline)}))));
   c.append(el("p",{class:"about",text:tr(app.about)}));
-  if(app.open){                            // web app hosted on this site
-    c.append(el("a",{class:"btn",href:app.open},el("img",{src:app.icon,alt:"",width:32,height:32}),el("span",{text:tr(app.openLabel)})));
-    return c;
-  }
   if(app.downloads){                       // files hosted on this site
     c.append(el("div",{class:"meta"},pill(t.version,app.version)));
     app.downloads.forEach((d,i)=>c.append(el("a",{class:"btn"+(i?" alt":""),href:d.file,download:""},el("img",{src:d.icon,alt:"",width:32,height:32}),el("span",{text:tr(d.label)}),el("small",{text:mb(d.size)}))));

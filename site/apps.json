@@ -16,10 +16,7 @@
     "windows_tag": "windows-latest"
   },
   {
-    "name": {
-      "fa": "دفتر کارکرد",
-      "en": "Daftar Karkard"
-    },
+    "name": {"fa": "دفتر کارکرد", "en": "Daftar Karkard"},
     "icon": "karkard/boss.webp",
     "version": "2.0.9",
     "tagline": {
@@ -31,42 +28,8 @@
       "en": "Two separate apps: one for the foreman and one for the staff. Reports travel over Wi-Fi, hotspot or Bluetooth and wait on the worker's phone until the foreman approves them."
     },
     "downloads": [
-      {
-        "label": {
-          "fa": "برنامه سرکارگر",
-          "en": "Foreman app"
-        },
-        "file": "karkard/DaftarKarkard.apk",
-        "icon": "karkard/boss.webp"
-      },
-      {
-        "label": {
-          "fa": "برنامه کارکنان",
-          "en": "Staff app"
-        },
-        "file": "karkard/KarkardMan.apk",
-        "icon": "karkard/worker.webp"
-      }
+      {"label": {"fa": "برنامه سرکارگر", "en": "Foreman app"}, "file": "karkard/DaftarKarkard.apk", "icon": "karkard/boss.webp"},
+      {"label": {"fa": "برنامه کارکنان", "en": "Staff app"}, "file": "karkard/KarkardMan.apk", "icon": "karkard/worker.webp"}
     ]
-  },
-  {
-    "name": {
-      "fa": "آمار روزانه",
-      "en": "Daily Stats"
-    },
-    "icon": "daily-stats/icon-192.png",
-    "tagline": {
-      "fa": "موجودی، خروجی تقسیمی، پرداخت‌ها و طلب و بدهی",
-      "en": "Inventory, split outputs, payments and ledgers"
-    },
-    "about": {
-      "fa": "برنامه‌ی وب فارسی برای آمار روزانه‌ی انبار؛ با تاریخ شمسی، گزارش و پشتیبان‌گیری. مستقیم در مرورگر باز می‌شود.",
-      "en": "A Persian web app for daily stock stats, with Jalali dates, reports and backups. Opens right in the browser."
-    },
-    "open": "daily-stats/",
-    "openLabel": {
-      "fa": "باز کردن برنامه",
-      "en": "Open the app"
-    }
   }
 ]
