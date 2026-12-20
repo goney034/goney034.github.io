@@ -24,7 +24,7 @@ header h1{font-size:17px;margin:0;flex:1}
 main{padding:12px;max-width:720px;margin:auto;padding-bottom:40px}
 body.kb main{padding-bottom:65vh}
 .card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:0 1px 4px #0000000f}
-.card h2{font-size:16px;margin:0 0 10px;color:var(--hd)}
+.xtbar{display:flex;gap:8px;overflow-x:auto;margin-bottom:8px}.xtbar:empty{display:none}.xtbar .btn{white-space:nowrap}.card h2{font-size:16px;margin:0 0 10px;color:var(--hd)}
 table{width:100%;border-collapse:collapse}
 th{background:var(--soft);color:var(--hd);font-size:13px;padding:8px 4px;border:1px solid var(--ln)}
 td{border:1px solid var(--ln);padding:4px;text-align:center;vertical-align:middle}
@@ -251,7 +251,7 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background-colo
   <div id="dayAlerts"></div>
   <div class="card">
     <h2>جدول روز<button class="btn sm" data-xt style="margin-inline-start:auto">جدول‌های جدا ▾</button></h2>
-    <table><thead><tr><th>کالا</th><th>ورودی</th><th>خروجی</th><th>مانده</th></tr></thead><tbody id="dayBody"></tbody></table>
+    <div id="xtBarD" class="xtbar"></div><div id="xtViewD" class="xtc"></div><table id="mainTbl"><thead><tr><th>کالا</th><th>ورودی</th><th>خروجی</th><th>مانده</th></tr></thead><tbody id="dayBody"></tbody></table>
   </div>
   <div class="card">
     <div class="f"><label>یادداشت روز</label><textarea id="dayNote" placeholder="توضیحات این روز…"></textarea></div>
@@ -410,7 +410,7 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background-colo
     </div>
     <button class="btn ok" id="iAdd" style="width:100%"><svg class="i"><use href="#i-plus"/></svg> افزودن</button>
   </div>
-  <div class="card"><h2>کالاها<button class="btn sm" data-xt style="margin-inline-start:auto">جدول‌های جدا ▾</button></h2><div id="iList"></div></div>
+  <div class="card"><h2>کالاها<button class="btn sm" data-xt style="margin-inline-start:auto">جدول‌های جدا ▾</button></h2><div id="xtBarI" class="xtbar"></div><div id="xtViewI" class="xtc"></div><div id="iList"></div></div>
 </section>
 
 <!-- SETTINGS -->
@@ -1089,7 +1089,7 @@ function renderHeader(){$('#dateTxt').textContent=fa(cur());$('#dayTxt').textCon
 /* ---------- DAILY ---------- */
 let unlocked=null;
 const isLocked=()=>cur()<today()&&unlocked!==cur();
-function rDaily(){
+function rDaily(){if(typeof xtBars==='function')xtBars();
  const d=cur(),rec=S.days[d],lk=isLocked(),dis=lk?'disabled':'';
  $('#dayBody').innerHTML=S.items.length?S.items.map(it=>{const v=q(d,it.id);
   return `<tr id="tr-${it.id}"><td class="nm">${esc(it.name)}<span id="low-${it.id}"></span></td>
@@ -1334,21 +1334,28 @@ function pbOpen(t,n){pbCur=[t,n];pbRender();$('#pbModal').classList.add('on')}
 // جدول‌های جدا: S.set.xt=[{id,n,r:[{id,n}],d:{date:{rowId:{i,o}}}}]، بدون ارتباط با بقیه‌ی بخش‌ها
 let xtMode='daily';
 const xtRem=(t,id,d)=>{let r=0;for(const k in t.d)if(k<=d){const v=t.d[k][id];if(v)r+=(v.i||0)-(v.o||0)}return r};
+const xtInner=(t,day)=>{const d=cur();return (t.r.length?`<table><thead><tr><th>کالا</th>${day?'<th>ورودی</th><th>خروجی</th><th>مانده</th>':''}<th></th></tr></thead><tbody>`+t.r.map(r=>{const v=(t.d[d]||{})[r.id]||{};return `<tr><td class="nm">${esc(r.n)}</td>${day?`<td><input inputmode="numeric" data-xi="${t.id}:${r.id}:i" value="${v.i?fa(v.i):''}"></td><td><input inputmode="numeric" data-xi="${t.id}:${r.id}:o" value="${v.o?fa(v.o):''}"></td><td><b>${fa(xtRem(t,r.id,d))}</b></td>`:''}<td><button class="btn sm" data-xrd="${t.id}:${r.id}" aria-label="حذف">✕</button></td></tr>`}).join('')+'</tbody></table>':'<div class="mut">کالایی نیست</div>')+`<div class="row" style="margin-top:8px"><button class="btn sm" data-xra="${t.id}">＋ کالا</button><button class="btn sm" data-xdel="${t.id}">حذف جدول</button></div>`};
+let xtSel='';
+function xtBars(){const X=S.set.xt||[];if(xtSel&&!X.find(t=>t.id===xtSel))xtSel='';
+ [['D',1],['I',0]].forEach(([k,day])=>{const bar=$('#xtBar'+k),v=$('#xtView'+k),t=X.find(x=>x.id===xtSel);
+  bar.innerHTML=X.length?`<button class="btn sm ${t?'':'pri'}" data-xs="">اصلی</button>`+X.map(x=>`<button class="btn sm ${x.id===xtSel?'pri':''}" data-xs="${x.id}">${esc(x.n)}</button>`).join(''):'';
+  v.innerHTML=t?xtInner(t,day):'';
+  const main=k==='D'?$('#mainTbl'):$('#iList');main.style.display=t?'none':''})}
+function xtAll(){xtRender();xtBars()}
 function xtRender(){const X=S.set.xt||[],d=cur(),day=xtMode==='daily';
  $('#xtNote').textContent=day?'ورودی و خروجی روز '+fa(d)+' — کاملاً جدا از جدول روز':'مدیریت کالاهای هر جدول';
- $('#xtBody').innerHTML=X.length?X.map(t=>`<details class="item" ${t.o?'open':''} data-xo="${t.id}"><summary><b>${esc(t.n)}</b></summary><div style="padding:8px 0">`+
-  (t.r.length?`<table><thead><tr><th>کالا</th>${day?'<th>ورودی</th><th>خروجی</th><th>مانده</th>':''}<th></th></tr></thead><tbody>`+t.r.map(r=>{const v=(t.d[d]||{})[r.id]||{};return `<tr><td class="nm">${esc(r.n)}</td>${day?`<td><input inputmode="numeric" data-xi="${t.id}:${r.id}:i" value="${v.i?fa(v.i):''}"></td><td><input inputmode="numeric" data-xi="${t.id}:${r.id}:o" value="${v.o?fa(v.o):''}"></td><td><b>${fa(xtRem(t,r.id,d))}</b></td>`:''}<td><button class="btn sm" data-xrd="${t.id}:${r.id}" aria-label="حذف">✕</button></td></tr>`}).join('')+'</tbody></table>':'<div class="mut">کالایی نیست</div>')+
-  `<div class="row" style="margin-top:8px"><button class="btn sm" data-xra="${t.id}">＋ کالا</button><button class="btn sm" data-xdel="${t.id}">حذف جدول</button></div></div></details>`).join(''):'<div class="mut">هنوز جدولی نساخته‌اید.</div>'}
+ $('#xtBody').innerHTML=X.length?X.map(t=>`<details class="item" ${t.o?'open':''} data-xo="${t.id}"><summary><b>${esc(t.n)}</b></summary><div style="padding:8px 0">`+xtInner(t,day)+`</div></details>`).join(''):'<div class="mut">هنوز جدولی نساخته‌اید.</div>'}
 function xtOpen(m){xtMode=m;xtRender();$('#xtModal').classList.add('on')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-xt]');if(b)xtOpen(curSec==='items'?'items':'daily')});
-$('#xtClose').onclick=()=>$('#xtModal').classList.remove('on');$('#xtModal').onclick=e=>{if(e.target.id==='xtModal')$('#xtModal').classList.remove('on')};
-$('#xtAdd').onclick=()=>askForm('جدول جدید',[{k:'n',l:'نام جدول',v:''}],o=>{if(!o.n)return toast('نام را وارد کنید');(S.set.xt=S.set.xt||[]).push({id:uid(),n:o.n,r:[],d:{},o:1});save('set');xtRender()});
+$('#xtClose').onclick=()=>{$('#xtModal').classList.remove('on');xtBars()};$('#xtModal').onclick=e=>{if(e.target.id==='xtModal')$('#xtModal').classList.remove('on')};
+$('#xtAdd').onclick=()=>askForm('جدول جدید',[{k:'n',l:'نام جدول',v:''}],o=>{if(!o.n)return toast('نام را وارد کنید');(S.set.xt=S.set.xt||[]).push({id:uid(),n:o.n,r:[],d:{},o:1});save('set');xtAll()});
 $('#xtBody').addEventListener('toggle',e=>{const t=(S.set.xt||[]).find(x=>x.id===e.target.dataset.xo);if(t)t.o=e.target.open?1:0},true);
-$('#xtBody').addEventListener('input',e=>{const k=e.target.dataset.xi;if(!k)return;const[ti,ri,f]=k.split(':'),t=S.set.xt.find(x=>x.id===ti),d=cur();((t.d[d]=t.d[d]||{})[ri]=t.d[d][ri]||{i:0,o:0})[f]=num(e.target.value);save('set');const td=e.target.closest('tr').lastElementChild.previousElementSibling;if(td)td.innerHTML='<b>'+fa(xtRem(t,ri,d))+'</b>'});
-$('#xtBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,X=S.set.xt;
- if(d.xra)askForm('کالای جدید',[{k:'n',l:'نام کالا',v:''}],o=>{if(!o.n)return toast('نام را وارد کنید');X.find(t=>t.id===d.xra).r.push({id:uid(),n:o.n});save('set');xtRender()});
- else if(d.xrd){const[ti,ri]=d.xrd.split(':');ask('این کالا از جدول حذف شود؟').then(ok=>{if(ok){const t=X.find(x=>x.id===ti);t.r=t.r.filter(r=>r.id!==ri);for(const k in t.d)delete t.d[k][ri];save('set');xtRender()}})}
- else if(d.xdel)ask('کل این جدول حذف شود؟').then(ok=>{if(ok){S.set.xt=X.filter(t=>t.id!==d.xdel);save('set');xtRender()}})});
+document.addEventListener('input',e=>{const k=e.target.dataset.xi;if(!k||!e.target.closest('.xtc,#xtBody'))return;const[ti,ri,f]=k.split(':'),t=S.set.xt.find(x=>x.id===ti),d=cur();((t.d[d]=t.d[d]||{})[ri]=t.d[d][ri]||{i:0,o:0})[f]=num(e.target.value);save('set');const td=e.target.closest('tr').lastElementChild.previousElementSibling;if(td)td.innerHTML='<b>'+fa(xtRem(t,ri,d))+'</b>'});
+document.addEventListener('click',e=>{const b=e.target.closest('#xtBody button,.xtc button,.xtbar button');if(!b)return;const d=b.dataset,X=S.set.xt;
+ if(d.xs!==undefined){xtSel=d.xs;xtBars();return}
+ if(d.xra)askForm('کالای جدید',[{k:'n',l:'نام کالا',v:''}],o=>{if(!o.n)return toast('نام را وارد کنید');X.find(t=>t.id===d.xra).r.push({id:uid(),n:o.n});save('set');xtAll()});
+ else if(d.xrd){const[ti,ri]=d.xrd.split(':');ask('این کالا از جدول حذف شود؟').then(ok=>{if(ok){const t=X.find(x=>x.id===ti);t.r=t.r.filter(r=>r.id!==ri);for(const k in t.d)delete t.d[k][ri];save('set');xtAll()}})}
+ else if(d.xdel)ask('کل این جدول حذف شود؟').then(ok=>{if(ok){S.set.xt=X.filter(t=>t.id!==d.xdel);save('set');xtAll()}})});
 $('#pbClose').onclick=()=>$('#pbModal').classList.remove('on');$('#pbModal').onclick=e=>{if(e.target.id==='pbModal')$('#pbModal').classList.remove('on')};
 $('#pbAdd').onclick=()=>{const[t,n]=pbCur;askForm('مانده جدید',[{k:'l',l:'عنوان (اختیاری)',v:''},{k:'a',l:'مبلغ (تومان)',t:'n',v:''}],o=>{if(!o.a)return toast('مبلغ را وارد کنید');S.set.pb=S.set.pb||{};(S.set.pb[t+':'+n]=S.set.pb[t+':'+n]||[]).push({id:uid(),l:o.l,a:o.a,d:cur(),inc:true,paid:[]});save('set');pbRender();rLed(t);toast('ثبت شد')})};
 $('#pbBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,[t,n]=pbCur,L=pbOf(t,n),upd=()=>{save('set');pbRender();rLed(t)};
@@ -1586,7 +1593,7 @@ $('#ntTest').onclick=async()=>{await askPerm();popLow('این یک اعلان آ
 try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 document.addEventListener('click',()=>{if(S.set.notif!==false&&canNotif()&&Notification.permission==='default'){try{const r=Notification.requestPermission();r&&r.then&&r.then(rNotif)}catch(e){}}},{once:true,capture:true});
 /* ---------- ITEMS ---------- */
-function rItems(){$('#iList').innerHTML=S.items.length?S.items.map((it,i)=>{const r=remain(it.id,cur()),low=it.min>0&&r<it.min;
+function rItems(){if(typeof xtBars==='function')xtBars();$('#iList').innerHTML=S.items.length?S.items.map((it,i)=>{const r=remain(it.id,cur()),low=it.min>0&&r<it.min;
  return `<div class="item" ${low?'style="border-color:#f5c2c2;background:#fff8f8"':''}><div class="top"><b>${esc(it.name)}${low?'<span class="lowtag">کم</span>':''}</b><span class="mut">مانده فعلی: ${fa(r)}</span></div>
  <div class="row" style="margin-top:8px"><button class="btn sm" data-up="${i}"><svg class="i"><use href="#i-up"/></svg></button><button class="btn sm" data-ren="${it.id}"><svg class="i"><use href="#i-edit"/></svg> نام</button><button class="btn sm" data-op="${it.id}">اولیه: ${fa(it.open||0)}</button></div>
  <div class="row" style="margin-top:6px"><button class="btn sm" data-pr="${it.id}">قیمت: ${it.price?money(it.price):'—'}</button><button class="btn sm" data-mn="${it.id}">حداقل: ${it.min?fa(it.min):'—'}</button><button class="btn bad sm" data-del="${it.id}">حذف</button></div></div>`}).join('')
