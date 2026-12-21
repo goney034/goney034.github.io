@@ -454,7 +454,7 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background-colo
  <div id="lmEdit"><div class="f"><label>نام شخص</label><input id="lmName"></div></div>
  <div class="f"><label id="lmAmtL">مبلغ (تومان)</label><input id="lmAmt" inputmode="numeric"></div>
  <div class="f" id="lmDueW"><label>سررسید</label><div class="row"><button type="button" class="dbtn" id="lmDue"></button><button type="button" class="btn sm" id="lmDueX">حذف سررسید</button></div></div>
- <div class="f" id="lmSrcW" hidden><label>از کدام مانده کم شود؟</label><select id="lmSrc"></select></div>
+ <div class="f" id="lmSrcW" hidden><label>از کدام مانده کم شود؟</label><select id="lmSrc" hidden></select><div id="lmChips" class="xtbar" style="flex-wrap:wrap"></div></div>
  <div id="lmPay"><div class="row"><div class="f"><label>شماره پیگیری</label><input id="lmTrk" inputmode="numeric" placeholder="اختیاری"></div><div class="f"><label>نام بانک</label><input id="lmBank" placeholder="اختیاری"></div></div></div>
  <div class="f" id="lmTextW"><label>توضیح</label><input id="lmText"></div>
  <canvas id="lmSlide" class="fxcv" hidden aria-label="برای ثبت بکشید" style="margin-top:8px"></canvas>
@@ -1285,6 +1285,7 @@ function rLed(t){const all=S.led.filter(x=>x.type===t),open=ledOpen[t],q=$('#'+t
  const ps=Object.keys(m).filter(n=>m[n].length).map(n=>({n,xs:m[n].sort((a,b)=>b.t-a.t),sum:m[n].reduce((s,x)=>s+remOf(x),0)+pbSum(t,n)})).sort((a,b)=>b.sum-a.sum);
  const ln='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--ln)';
  $('#'+t+'List').innerHTML=ps.length?ps.map(p=>`<details class="item" data-n="${esc(p.n)}"${open.has(p.n)?' open':''}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><b>${esc(p.n)}</b><button class="btn sm" data-pb="${esc(p.n)}" aria-label="مانده‌ها">مانده‌ها ▾</button><span class="mut">${p.sum>0?'مانده '+money(p.sum):'تسویه'}</span></summary>
+${(p.sum>0||pbOf(t,p.n).some(b=>bRem(b)>0))?`<button class="btn ok" data-ppay="${esc(p.n)}" style="width:100%;margin:8px 0">${t==='cr'?'دریافت شد':'پرداخت شد'} — انتخاب مانده</button>`:''}
   ${p.xs.map(x=>{const r=remOf(x);return `<div style="${ln};align-items:flex-start;flex-direction:column"><div style="display:flex;justify-content:space-between;width:100%;gap:8px"><span>${fa(x.date)}${tmx(x.t)} <span class="tag ${r<=0?'done':overdue(x)?'wait':''}" ${overdue(x)?'style="background:var(--badbg);color:var(--bad)"':''}>${r<=0?'تسویه شد':overdue(x)?'سررسید گذشته':'مانده '+money(r)}</span>${x.due?'<br><span class="mut">'+dueTxt(x.due)+'</span>':''}${x.text?'<br><span class="mut">'+esc(x.text)+'</span>':''}</span><b>${money(x.amount)}</b></div>
    ${(x.paid||[]).map((y,i)=>`<div class="mut" style="width:100%;display:flex;justify-content:space-between"><span>${t==='cr'?'دریافت':'پرداخت'} ${fa(y.d)}${y.tm?' - ساعت '+fa(y.tm):''}${y.b?'<br>بانک: '+esc(y.b):''}${y.k?'<br>پیگیری: '+fa(esc(y.k)):''}${y.n?'<br>'+esc(y.n):''}</span><span>${money(y.a)} <button class="btn sm" data-lpx="${x.id}:${i}" aria-label="حذف"><svg class="i"><use href="#i-x"/></svg></button></span></div>`).join('')}
    <div class="row" style="width:100%">${r>0?`<button class="btn ok sm" data-lset="${x.id}">${t==='cr'?'دریافت شد':'پرداخت شد'}</button>`:''}<button class="btn sm" data-ledit="${x.id}"><svg class="i"><use href="#i-note"/></svg> ویرایش</button><button class="btn bad sm" data-ldel="${x.id}" aria-label="حذف"><svg class="i"><use href="#i-x"/></svg></button></div></div>`}).join('')}</details>`).join('')
@@ -1294,6 +1295,9 @@ $('#ledTabs').onclick=e=>{const t=e.target.dataset.lt;if(!t)return;curLt=t;docum
 let lmCb=null,lmDue='';
 function lmOpen(title,o,cb){lmCb=cb;lmDue=o.due||'';$('#lmTitle').textContent=title;$('#lmEdit').hidden=!o.edit;$('#lmPay').hidden=!!o.edit;$('#lmTrk').value=$('#lmBank').value='';$('#lmDueW').hidden=!o.edit;$('#lmSrcW').hidden=true;
  $('#lmAmtL').textContent=o.edit?'مبلغ کل (تومان)':'مبلغ (تومان)';$('#lmName').value=o.name||'';$('#lmAmt').value=o.amount||'';$('#lmText').value=o.text||'';lmDueUpd();$('#lModal').classList.add('on');lmFx(!o.edit)}
+function lmChips(opts,pick){const S2=$('#lmSrc'),C=$('#lmChips');S2.innerHTML=opts.map(o=>`<option value="${o.v}">${esc(o.l)}</option>`).join('');S2.value=opts[0].v;
+ const draw=()=>C.innerHTML=opts.map(o=>`<button type="button" class="btn sm${S2.value===o.v?' pri':''}" data-v="${o.v}">${esc(o.l)} · ${money(o.r)}</button>`).join('');
+ C.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S2.value=b.dataset.v;draw();pick(opts.find(o=>o.v===b.dataset.v))};draw()}
 function lmDueUpd(){$('#lmDue').innerHTML=`<svg class="i"><use href="#i-cal"/></svg> ${dueBtn(lmDue)}`;$('#lmDueX').hidden=!lmDue}
 $('#lmDue').onclick=()=>openDP(lmDue||cur(),s=>{lmDue=s;lmDueUpd()});$('#lmDueX').onclick=()=>{lmDue='';lmDueUpd()};
 $('#lmCancel').onclick=()=>lmClose();$('#lModal').onclick=e=>{if(e.target.id==='lModal')lmClose()};
@@ -1305,13 +1309,15 @@ $('#lmSave').onclick=()=>{const a=num($('#lmAmt').value),n=$('#lmName').value.tr
   if(d.pb){e.preventDefault();pbOpen(t,d.pb)}
   else if(d.ldel){ask('این مورد حذف شود؟').then(ok=>{if(ok){S.led=S.led.filter(x=>x.id!==d.ldel);save('led');rLed(t)}})}
   else if(d.lpx){const[id,i]=d.lpx.split(':'),x=get(id);ask('این پرداخت حذف شود؟').then(ok=>{if(ok){x.paid.splice(+i,1);save('led');rLed(t)}})}
-  else if(d.lset){const x=get(d.lset),bl=pbOf(t,x.name).filter(b=>bRem(b)>0),W=$('#lmSrcW'),S2=$('#lmSrc');
-   S2.innerHTML=`<option value="">مانده اصلی این مورد — ${money(remOf(x))}</option>`+bl.map(b=>`<option value="${b.id}">${esc(b.l||'مانده جدید')} — ${money(bRem(b))}</option>`).join('');
-   lmOpen(t==='cr'?'دریافت شد':'پرداخت شد',{amount:remOf(x)},v=>{const s=S2.value,rec={d:cur(),tm:new Date().toTimeString().slice(0,5),k:v.k,b:v.b,n:v.text};
-    if(s){const b=pbOf(t,x.name).find(b=>b.id===s);b.paid=b.paid||[];b.paid.push({a:Math.min(v.a,bRem(b)),...rec});save('set')}
-    else{x.paid=x.paid||[];x.paid.push({a:Math.min(v.a,remOf(x)),...rec});save('led')}
+  else if(d.lset||d.ppay){const x=d.lset?get(d.lset):null,n=x?x.name:d.ppay,
+    ents=x?[x]:S.led.filter(y=>y.type===t&&y.name===n&&remOf(y)>0).sort((a,b)=>(a.t||0)-(b.t||0)),mr=ents.reduce((q,y)=>q+remOf(y),0),opts=[];
+   if(mr>0)opts.push({v:'',l:x?'مانده اصلی این مورد':'مانده اصلی',r:mr});pbOf(t,n).filter(b=>bRem(b)>0).forEach(b=>opts.push({v:b.id,l:b.l||'مانده جدید',r:bRem(b)}));
+   if(!opts.length)return toast('مانده‌ای برای تسویه نیست');
+   lmOpen(t==='cr'?'دریافت شد':'پرداخت شد',{amount:opts[0].r},v=>{const s=$('#lmSrc').value,rec={d:cur(),tm:new Date().toTimeString().slice(0,5),k:v.k,b:v.b,n:v.text};
+    if(s){const b=pbOf(t,n).find(b=>b.id===s);b.paid=b.paid||[];b.paid.push({a:Math.min(v.a,bRem(b)),...rec});save('set')}
+    else{let left=Math.min(v.a,mr);ents.forEach(y=>{const a=Math.min(left,remOf(y));if(a>0){y.paid=y.paid||[];y.paid.push({a,...rec});left-=a}});save('led')}
     rLed(t);toast('ثبت شد')});
-   W.hidden=!bl.length;S2.onchange=()=>{const b=pbOf(t,x.name).find(b=>b.id===S2.value);$('#lmAmt').value=b?bRem(b):remOf(x)}}
+   lmChips(opts,o=>$('#lmAmt').value=o.r);$('#lmSrcW').hidden=opts.length<2}
   else if(d.ledit){const x=get(d.ledit);lmOpen('ویرایش',{edit:1,name:x.name,amount:x.amount,due:x.due,text:x.text},v=>{ledOpen[t].delete(x.name);if(v.n!==x.name&&S.set.pb&&S.set.pb[t+':'+x.name]&&!S.led.some(y=>y!==x&&y.type===t&&y.name===x.name)){S.set.pb[t+':'+v.n]=(S.set.pb[t+':'+v.n]||[]).concat(S.set.pb[t+':'+x.name]);delete S.set.pb[t+':'+x.name];save('set')}x.name=v.n;x.amount=v.a;x.due=v.due;x.text=v.text;ledOpen[t].add(v.n);save('led');rLed(t)})}});
  $('#'+t+'Q').oninput=()=>rLed(t);
  $('#'+t+'Flt').onclick=e=>{const f=e.target.dataset.lf;if(f){lFlt[t]=f;rLed(t)}};
