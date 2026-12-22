@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1f3a5f">
 <title>آمار روزانه</title>
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-512.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#eef2f7;--card:#fff;--pri:#1f3a5f;--acc:#2f80ed;--ok:#1e9e5a;--warn:#e08a00;--bad:#d64545;--tx:#1d2433;--mut:#6b7486;--ln:#dde3ec;--hd:#1f3a5f;--in:#fafcff;--soft:#f3f6fb;--btn:#e6ebf3;--badbg:#fde8e8;--warnbg:#fff3df;--warnln:#f3d9a6;--okbg:#e3f6ec;--sel:#eaf2fe}
@@ -207,7 +205,7 @@ td{padding:6px 4px}td input{border-radius:10px;padding:10px 2px;transition:borde
 @keyframes mFade{from{opacity:0}to{opacity:1}}
 @keyframes mSheet{from{transform:translateY(36px);opacity:.6}to{transform:none;opacity:1}}
 @keyframes mPop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.03)}100%{transform:none;opacity:1}}
-.sec.on>.card,.sec.on>.item,.sec.on>.seg,.sec.on>div{animation:mUp .32s cubic-bezier(.22,.8,.3,1) both}
+.sec.on>.card,.sec.on>.item,.sec.on>.seg,.sec.on>div,.sec.on>h2,.sec.on>p{animation:mUp .32s cubic-bezier(.22,.8,.3,1) both}
 .sec.on>:nth-child(2){animation-delay:.04s}.sec.on>:nth-child(3){animation-delay:.08s}.sec.on>:nth-child(4){animation-delay:.12s}.sec.on>:nth-child(5){animation-delay:.16s}.sec.on>:nth-child(n+6){animation-delay:.2s}
 .modal,.modal.on{display:flex}
 .modal{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s ease-in,visibility 0s .15s}
@@ -220,13 +218,38 @@ details[open]>:not(summary){animation:mFade .22s ease-out}
 input,textarea,select{transition:border-color .2s,box-shadow .2s,background-color .2s}
 .tag.done{animation:mPop .3s ease-out}
 .pitem,.pday{animation:mFade .25s ease-out}
-@media (prefers-reduced-motion:reduce){.modal,.modal .sheet{transition:none!important}.sec.on>*,details[open]>*,.tag.done,.pitem,.pday{animation:none!important}.btn,.tag,.dbtn,.seg button,.ib{transition:none!important}.btn:active,.tag:active,.dbtn:active,.seg button:active,.ib:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.modal,.modal .sheet{transition:none!important}.sec.on>*,details[open]>*,#fxDemo summary span,.sec.on>h2,.sec.on>p,.tag.done,.pitem,.pday{animation:none!important}.btn,.tag,.dbtn,.seg button,.ib{transition:none!important}.btn:active,.tag:active,.dbtn:active,.seg button:active,.ib:active{transform:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 7a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 10h16M8 3v4M16 3v4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol><symbol id="i-img" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5h.01"/></symbol><symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10v11H9zM5 15V4h10"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></symbol><symbol id="i-belloff" viewBox="0 0 24 24"><path d="M6 16V11c0-1 .3-2 .8-2.8M18 11a6 6 0 00-9-5.2M4 18l2-2M10 21h4M3 3l18 18"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V9M7 13l5-5 5 5M5 4h14"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"/></symbol><symbol id="i-card" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 018 0v3"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 017.5-2"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol><symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h10a3 3 0 10-3-3M3 14h14a3 3 0 11-3 3M3 19h6"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/></symbol><symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7zM6 19a1.5 1.5 0 100-.01M17 19a1.5 1.5 0 100-.01"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V7M16 16v-8"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></symbol></svg>
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:21px}.stats div{background:var(--card);border-radius:13px;padding:13px 4px;text-align:center;font-size:12px;color:var(--mut);box-shadow:var(--sh)}.stats b{display:block;font-size:21px;color:var(--hd)}
+.sh{font-size:13px;color:var(--mut);margin:0 8px 8px}
+#s-settings .sg{padding:0 13px}
+.sr{display:flex;align-items:center;justify-content:space-between;gap:13px;width:100%;min-height:55px;padding:8px 0;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);text-align:right;font:inherit;cursor:pointer;list-style:none}
+.sg>:last-child,.sg>.sr:has(+.sn:last-child){border-bottom:0}.sr[hidden],.sn:empty{display:none}.sr b{font-weight:600}.sr small{display:block;font-size:12px;color:var(--mut)}.sr .i{color:var(--acc);width:21px;height:21px}
+#s-settings .sr>.i{box-sizing:border-box;width:52px;height:30px;flex:none;margin:0;padding:5px;border-radius:15px;background:var(--acc);color:#fff}
+.btn.sm,.seg button,.ib,.part .x{min-height:44px!important;min-width:44px}
+.prev{white-space:nowrap}
+button.tag{min-height:44px}details.item>summary{min-height:44px}
+.acts summary{min-height:44px;display:flex;align-items:center;justify-content:center;margin-top:8px;border-top:1px solid var(--ln);color:var(--acc);font-weight:600;font-size:13px;cursor:pointer;list-style:none}.acts summary::-webkit-details-marker{display:none}.acts .row{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px!important}.acts .btn{white-space:nowrap;padding-inline:4px}
+#fxDemo summary{border:0}
+#fxDemo summary span{transition:transform .25s ease-out}#fxDemo[open] summary span{transform:rotate(-90deg)}
+
+/* day/night scenic switch */
+#s-settings .tgl,#s-settings .sr>.i{width:64px;height:32px;border-radius:16px}
+#s-settings .tgl::after{width:24px;height:24px}#s-settings .tgl.on::after{transform:translateX(-32px)}
+#s-settings #stDark{overflow:hidden;background:#6cc4f5;box-shadow:inset 0 2px 5px #0003;transition:background-color .5s}
+#s-settings #stDark::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12px 30px,#fff 9px,#0000 10px),radial-gradient(circle at 25px 33px,#fff 10px,#0000 11px),radial-gradient(circle at 39px 36px,#fff 9px,#0000 10px),radial-gradient(circle at 20px 25px,#ffffff80 8px,#0000 9px);transition:transform .5s,opacity .4s}
+#s-settings #stDark::after{background:#ffd43b;box-shadow:0 0 0 4px #ffffff3d,0 0 0 8px #ffffff24,inset -2px -2px 4px #f08c0080;transition:transform .55s cubic-bezier(.34,1.45,.64,1),background-color .4s,box-shadow .4s}
+#s-settings #stDark.on{background:#1b2450}
+#s-settings #stDark.on::before{background:radial-gradient(circle at 39px 8px,#fff 1.3px,#0000 2px),radial-gradient(circle at 52px 15px,#fff 1px,#0000 1.7px),radial-gradient(circle at 45px 23px,#fff 1.5px,#0000 2.2px),radial-gradient(circle at 57px 26px,#fff .8px,#0000 1.5px),radial-gradient(circle at 33px 18px,#fff .8px,#0000 1.5px)}
+#s-settings #stDark.on::after{transform:translateX(-32px) rotate(-360deg);background:#e9ecf5;box-shadow:0 0 0 4px #ffffff1f,0 0 0 8px #ffffff12,inset -7px -4px 0 #b9c1da}
+@media (prefers-reduced-motion:reduce){#s-settings #stDark,#s-settings #stDark::before,#s-settings #stDark::after{transition:none}}
+</style>
 <header>
-  <button class="ib" id="menuBtn"><svg class="i"><use href="#i-menu"/></svg></button>
+  <button class="ib" id="menuBtn" aria-label="منو"><svg class="i"><use href="#i-menu"/></svg></button>
   <h1 id="secTitle">آمار روزانه</h1>
   <button class="datechip" id="dateChip"><span id="dateTxt">—</span><small id="dayTxt"></small></button>
 </header>
@@ -283,7 +306,7 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background-colo
     <div id="spParts" style="margin-top:6px"></div>
     <div class="sumline" id="spSum"></div>
     <div class="row"><button class="btn" id="spAdd"><svg class="i"><use href="#i-plus"/></svg> افزودن روز</button><button class="btn ok" id="spSave"><svg class="i"><use href="#i-check"/></svg> ثبت</button></div>
-    <p class="mut" style="margin:10px 0 0">این بخش کاملاً جداست و روی آمار روزانه و مانده‌ها تأثیری ندارد. بخشِ روزِ جاری «تحویل‌شده» ثبت می‌شود و بقیه «در انتظار» می‌مانند.</p>
+    <p class="mut" style="margin:10px 0 0">سهم امروز «تحویل‌شده» ثبت می‌شود و بقیه «در انتظار» می‌ماند. روی آمار روزانه اثری ندارد.</p>
   </div>
   <div id="pendBox"></div>
   <div class="card"><h2>لیست خروجی‌های تقسیمی</h2>
@@ -415,29 +438,27 @@ input,textarea,select{transition:border-color .2s,box-shadow .2s,background-colo
 
 <!-- SETTINGS -->
 <section class="sec" id="s-settings">
-  <div class="card"><h2>ظاهر</h2>
-    <div class="row" id="stDarkRow" style="justify-content:space-between"><span>حالت شب</span><button class="tgl" id="stDark" aria-label="حالت شب"></button></div>
-    <div id="thWrap" hidden><div style="margin-bottom:8px">حالت شب</div><canvas id="thCv" class="fxcv" aria-label="کلید حالت شب"></canvas></div>
+  <div class="stats" id="stStats"></div>
+  <h2 class="sh">ظاهر</h2>
+  <div class="card sg">
+    <div class="sr" id="stDarkRow"><div><b>حالت شب</b></div><button class="tgl" id="stDark" aria-label="حالت شب"></button></div>
+    <div class="sr" id="thWrap" hidden><div><b>حالت شب</b></div><canvas id="thCv" class="fxcv" aria-label="کلید حالت شب"></canvas></div>
+    <div class="sr"><div><b>جلوه‌های شیشه‌ای</b><small>برای گوشی ضعیف خاموش کنید</small></div><button class="tgl" id="stFx" aria-label="جلوه‌های شیشه‌ای"></button></div>
+    <p class="mut sn" id="fxInfo"></p>
+    <details id="fxDemo"><summary class="sr"><b>نمایش همه‌ی جلوه‌ها</b><span>‹</span></summary><div id="fxGrid"></div></details>
   </div>
-  <div class="card"><h2>جلوه‌های شیشه‌ای</h2>
-    <p class="mut" style="margin-top:0">انیمیشن‌های شیشه‌ی مایع: حذف با نگه‌داشتن، ثبت دریافت و پرداخت با کشیدن، و کلید حالت شب. روی گوشی‌های ضعیف می‌توانید کل این جلوه‌ها را خاموش کنید.</p>
-    <div class="row" style="justify-content:space-between;margin-bottom:8px"><span>فعال بودن جلوه‌ها</span><button class="tgl" id="stFx" aria-label="جلوه‌های شیشه‌ای"></button></div>
-    <p class="mut" id="fxInfo" style="margin:0 0 8px"></p>
-    <details id="fxDemo"><summary>نمایش همه‌ی جلوه‌ها</summary><div id="fxGrid"></div></details>
+  <h2 class="sh">اعلان</h2>
+  <div class="card sg">
+    <div class="sr"><div><b>هشدار کمبود موجودی</b><small>وقتی مانده به «حداقل» برسد</small></div><button class="tgl" id="ntBtn" aria-label="اعلان"></button></div>
+    <button class="sr" id="ntTest"><b>آزمایش اعلان</b><svg class="i"><use href="#i-bell"/></svg></button>
+    <p class="mut sn" id="ntInfo"></p>
   </div>
-  <div class="card"><h2><svg class="i"><use href="#i-bell"/></svg> اعلان کمبود موجودی</h2>
-    <p class="mut" style="margin-top:0">وقتی مانده‌ی یک کالا به «حداقل» یا کمتر برسد، اعلان می‌آید. هر کالا فقط یک بار اعلان می‌دهد و بعد از اینکه موجودی بالا رفت دوباره فعال می‌شود.</p>
-    <div class="row" style="justify-content:space-between;margin-bottom:10px"><span>دریافت اعلان</span><button class="tgl" id="ntBtn" aria-label="اعلان"></button></div>
-    <button class="btn" id="ntTest" style="width:100%"><svg class="i"><use href="#i-bell"/></svg> آزمایش اعلان</button>
-    <p class="mut" id="ntInfo" style="margin:8px 0 0"></p>
+  <h2 class="sh">داده‌ها</h2>
+  <div class="card sg">
+    <button class="sr" id="bExp"><div><b>گرفتن فایل پشتیبان</b><small id="bInfo"></small></div><svg class="i"><use href="#i-dl"/></svg></button>
+    <label class="sr"><div><b>بازگردانی از فایل</b><small>اطلاعات داخل خود گوشی ذخیره می‌شود</small></div><svg class="i"><use href="#i-up"/></svg><input type="file" id="bImp" accept=".json,application/json" hidden></label>
   </div>
-  <div class="card">
-    <h2>پشتیبان‌گیری</h2>
-    <p class="mut">همه اطلاعات داخل خود گوشی ذخیره می‌شود. برای اطمینان گاهی یک فایل پشتیبان بگیرید.</p>
-    <button class="btn pri" id="bExp" style="width:100%;margin-bottom:8px"><svg class="i"><use href="#i-dl"/></svg> گرفتن فایل پشتیبان</button>
-    <label class="btn" style="display:block;text-align:center"><svg class="i"><use href="#i-up"/></svg> بازگردانی از فایل<input type="file" id="bImp" accept=".json,application/json" hidden></label>
-    <p class="mut" id="bInfo" style="margin-top:12px"></p>
-  </div>
+  <p class="mut" style="text-align:center">آمار روزانه · created by goney</p>
 </section>
 </main>
 
@@ -1006,8 +1027,8 @@ function rFx(){
  const ok=fxOK(),on=fxOn();
  $('#stFx').classList.toggle('on',on);
  $('#fxInfo').textContent=ok?'':'این دستگاه از WebGL پشتیبانی نمی‌کند؛ جلوه‌ها غیرفعال است.';
- $('#stDarkRow').hidden=on;$('#thWrap').hidden=!on;
- on?thStart():thStop();
+ thStop();
+
  const d=$('#fxDemo');d.hidden=!on;if(!on)d.open=false;
 }
 $('#stFx').onclick=()=>{if(!fxOK())return toast('WebGL در دسترس نیست');S.set.fx=!fxOn();save('set');rFx();fxBtns()};
@@ -1093,8 +1114,8 @@ function rDaily(){if(typeof xtBars==='function')xtBars();
  const d=cur(),rec=S.days[d],lk=isLocked(),dis=lk?'disabled':'';
  $('#dayBody').innerHTML=S.items.length?S.items.map(it=>{const v=q(d,it.id);
   return `<tr id="tr-${it.id}"><td class="nm">${esc(it.name)}<span id="low-${it.id}"></span></td>
-  <td><input inputmode="numeric" data-id="${it.id}" data-k="i" value="${v.i?fa(v.i):''}" ${dis}></td>
-  <td><input inputmode="numeric" data-id="${it.id}" data-k="o" value="${v.o?fa(v.o):''}" ${dis}></td>
+  <td><input inputmode="numeric" data-id="${it.id}" data-k="i" aria-label="ورودی ${esc(it.name)}" value="${v.i?fa(v.i):''}" ${dis}></td>
+  <td><input inputmode="numeric" data-id="${it.id}" data-k="o" aria-label="خروجی ${esc(it.name)}" value="${v.o?fa(v.o):''}" ${dis}></td>
   <td><span class="rem" id="rem-${it.id}"></span><div class="prev">قبلی: ${fa(remain(it.id,addDays(d,-1)))}</div></td></tr>`}).join('')
   :`<tr><td colspan="4" class="empty">کالایی نیست. از منو «کالاها» اضافه کنید.</td></tr>`;
  S.items.forEach(it=>updRem(it.id));
@@ -1193,11 +1214,11 @@ function rSplit(){
  const totQ=gl.reduce((s,a)=>s+a.reduce((t,x)=>t+x.qty,0),0),totW=gl.reduce((s,a)=>s+a.filter(x=>!x.done).reduce((t,x)=>t+x.qty,0),0);
  $('#spList').innerHTML=gl.length?`<div class="mut" style="margin-bottom:8px">${fa(gl.length)} مورد — جمع ${fa(totQ)} عدد${totW?` — در انتظار ${fa(totW)}`:''}</div>`+gl.map(a=>{const tot=a.reduce((s,x)=>s+x.qty,0),dn=a.filter(x=>x.done).reduce((s,x)=>s+x.qty,0);
   const pr=person(a[0].person,'cust'),pc=a[0].price||0;
-  return `<div class="item"><div class="top"><b>${esc(iname(a[0].item))} — ${fa(tot)} عدد</b><button class="btn bad sm" data-delg="${a[0].g}">حذف</button></div>
+  return `<div class="item"><div class="top"><b>${esc(iname(a[0].item))} — ${fa(tot)} عدد</b></div>
   ${pr?`<div><svg class="i"><use href="#i-user"/></svg> <span class="tag wait">${fa(pr.code)}</span> <b>${esc(pr.name)}</b></div>`:''}
   ${a[0].cust?`<div class="mut">${esc(a[0].cust)}</div>`:''}<div class="mut">تحویل‌شده ${fa(dn)} از ${fa(tot)}${pc?` — فی ${money(pc)} — ارزش کل ${money(pc*tot)} تومان`:''}</div>
   ${a.map(x=>`<div class="pr" style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px dashed var(--ln);margin-top:6px"><span>${wday(x.date)} ${fa(x.date)}${tmx(x.t)}: <b>${fa(x.qty)}</b></span><span><button class="btn sm" data-sre="${x.id}" aria-label="ویرایش"><svg class="i"><use href="#i-edit"/></svg></button> <button class="tag ${x.done?'done':'wait'}" data-tg="${x.id}">${x.done?'<svg class="i"><use href="#i-check"/></svg> تحویل شد':'<svg class="i"><use href="#i-clock"/></svg> در انتظار'}</button></span></div>`).join('')}
-  <div class="row" style="margin-top:8px"><button class="btn sm" data-gedit="${a[0].g}"><svg class="i"><use href="#i-edit"/></svg> ویرایش خروجی</button></div></div>`}).join('')
+  <div class="row" style="margin-top:8px"><button class="btn sm" data-gedit="${a[0].g}"><svg class="i"><use href="#i-edit"/></svg> ویرایش خروجی</button><button class="btn bad sm" data-delg="${a[0].g}">حذف</button></div></div>`}).join('')
   :`<div class="empty">${S.sch.length?'موردی پیدا نشد.':'هنوز خروجی تقسیمی ثبت نشده.'}</div>`;
  const cl=S.cust.slice().sort((a,b)=>(+a.code||0)-(+b.code||0));
  $('#custBox').innerHTML=cl.length?cl.map(c=>{const xs=S.sch.filter(x=>x.person===c.id),t=xs.reduce((s,x)=>s+x.qty,0),dn=xs.filter(x=>x.done).reduce((s,x)=>s+x.qty,0),v=xs.reduce((s,x)=>s+x.qty*(x.price||0),0);
@@ -1276,13 +1297,15 @@ const dueTxt=d=>d?'سررسید: '+fa(d):'بدون سررسید';
 const dueBtn=d=>d?fa(d):'بدون سررسید';
 function rLed(t){const all=S.led.filter(x=>x.type===t),open=ledOpen[t],q=$('#'+t+'Q').value.trim().toLowerCase(),f=lFlt[t];
  const rem=all.reduce((s,x)=>s+remOf(x),0)+Object.keys(S.set.pb||{}).filter(k=>k.startsWith(t+':')).reduce((s,k)=>s+pbSum(t,k.slice(t.length+1)),0),od=all.filter(overdue).reduce((s,x)=>s+remOf(x),0),cl=t==='cr'?'cred':'debt';
- $('#'+t+'Sum').innerHTML=`<div class="${cl}">${t==='cr'?'مانده طلبکاری':'مانده بدهکاری'}<b>${money(rem)}</b></div><div class="${od?'debt':''}">سررسید گذشته<b>${money(od)}</b></div><div>تعداد افراد<b>${new Set(all.filter(x=>remOf(x)>0).map(x=>x.name)).size}</b></div>`;
+ $('#'+t+'Sum').innerHTML=`<div class="${cl}">${t==='cr'?'مانده طلبکاری':'مانده بدهکاری'}<b>${money(rem)}</b></div><div class="${od?'debt':''}">سررسید گذشته<b>${money(od)}</b></div><div>تعداد افراد<b>${new Set(all.filter(x=>remOf(x)>0).map(x=>x.name)).size.toLocaleString("fa-IR")}</b></div>`;
  $('#'+t+'Due').innerHTML=`<svg class="i"><use href="#i-cal"/></svg> ${dueBtn(lDue[t])}`;$('#'+t+'DueX').hidden=!lDue[t];
  document.querySelectorAll('#'+t+'Flt button').forEach(b=>b.classList.toggle('on',b.dataset.lf===f));
  const L=all.filter(x=>(f==='all'||(f==='open'&&remOf(x)>0)||(f==='over'&&overdue(x))||(f==='done'&&remOf(x)<=0))&&(!q||(x.name+' '+(x.text||'')).toLowerCase().includes(q)));
  const m={};all.forEach(x=>(m[x.name]=m[x.name]||[]));L.forEach(x=>m[x.name].push(x));
+ const lone=n=>pbOf(t,n).length>0&&!all.some(x=>x.name===n);
+ Object.keys(S.set.pb||{}).forEach(k=>{const n=k.slice(t.length+1);if(k.startsWith(t+':')&&lone(n))m[n]=[]});
  $('#'+t+'Names').innerHTML=Object.keys(m).map(n=>`<option value="${esc(n)}">`).join('');
- const ps=Object.keys(m).filter(n=>m[n].length).map(n=>({n,xs:m[n].sort((a,b)=>b.t-a.t),sum:m[n].reduce((s,x)=>s+remOf(x),0)+pbSum(t,n)})).sort((a,b)=>b.sum-a.sum);
+ const ps=Object.keys(m).filter(n=>m[n].length||(lone(n)&&(f==='all'||(f==='open'&&pbSum(t,n)>0))&&(!q||n.toLowerCase().includes(q)))).map(n=>({n,xs:m[n].sort((a,b)=>b.t-a.t),sum:m[n].reduce((s,x)=>s+remOf(x),0)+pbSum(t,n)})).sort((a,b)=>b.sum-a.sum);
  const ln='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--ln)';
  $('#'+t+'List').innerHTML=ps.length?ps.map(p=>`<details class="item" data-n="${esc(p.n)}"${open.has(p.n)?' open':''}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center"><b>${esc(p.n)}</b><button class="btn sm" data-pb="${esc(p.n)}" aria-label="مانده‌ها">مانده‌ها ▾</button><span class="mut">${p.sum>0?'مانده '+money(p.sum):'تسویه'}</span></summary>
 ${(p.sum>0||pbOf(t,p.n).some(b=>bRem(b)>0))?`<button class="btn ok" data-ppay="${esc(p.n)}" style="width:100%;margin:8px 0">${t==='cr'?'دریافت شد':'پرداخت شد'} — انتخاب مانده</button>`:''}
@@ -1307,7 +1330,8 @@ $('#lmSave').onclick=()=>{const a=num($('#lmAmt').value),n=$('#lmName').value.tr
  $('#'+t+'List').addEventListener('toggle',e=>{const n=e.target.dataset.n;if(n!=null)e.target.open?ledOpen[t].add(n):ledOpen[t].delete(n)},true);
  $('#'+t+'List').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,get=id=>S.led.find(x=>x.id===id);
   if(d.pb){e.preventDefault();pbOpen(t,d.pb)}
-  else if(d.ldel){ask('این مورد حذف شود؟').then(ok=>{if(ok){S.led=S.led.filter(x=>x.id!==d.ldel);save('led');rLed(t)}})}
+  else if(d.ldel){const x=get(d.ldel),last=pbOf(t,x.name).length&&!S.led.some(y=>y!==x&&y.type===t&&y.name===x.name);
+   ask(last?'این مورد و مانده‌های اضافه‌ی «'+x.name+'» حذف شود؟':'این مورد حذف شود؟').then(ok=>{if(ok){S.led=S.led.filter(y=>y!==x);save('led');if(last){delete S.set.pb[t+':'+x.name];save('set')}rLed(t)}})}
   else if(d.lpx){const[id,i]=d.lpx.split(':'),x=get(id);ask('این پرداخت حذف شود؟').then(ok=>{if(ok){x.paid.splice(+i,1);save('led');rLed(t)}})}
   else if(d.lset||d.ppay){const x=d.lset?get(d.lset):null,n=x?x.name:d.ppay,
     ents=x?[x]:S.led.filter(y=>y.type===t&&y.name===n&&remOf(y)>0).sort((a,b)=>(a.t||0)-(b.t||0)),mr=ents.reduce((q,y)=>q+remOf(y),0),opts=[];
@@ -1504,7 +1528,7 @@ function rPay(){pCustUpd();const qs=en($('#pSearch').value).trim().toLowerCase()
   ${p.imgs&&p.imgs.length?`<div class="thumbs">${p.imgs.map((s,i)=>`<img src="${s}" data-pv="${p.id}" data-i="${i}">`).join('')}</div>`:''}
   <div class="pedit" id="pe-${p.id}" hidden><textarea id="pet-${p.id}" placeholder="توضیحات این پرداخت…">${esc(p.text||'')}</textarea>
    <div class="row" style="margin-top:6px"><button class="btn ok sm" data-pesave="${p.id}"><svg class="i"><use href="#i-check"/></svg> ذخیره توضیحات</button><button class="btn sm" data-pecancel="${p.id}">انصراف</button></div></div>
-  <div class="row" style="margin-top:8px"><button class="btn sm" data-pfe="${p.id}"><svg class="i"><use href="#i-edit"/></svg> ویرایش</button><button class="btn sm" data-pedit="${p.id}"><svg class="i"><use href="#i-note"/></svg> توضیحات</button><button class="btn sm" data-pcu="${p.id}"><svg class="i"><use href="#i-user"/></svg> مشتری</button><button class="btn sm" data-psh="${p.id}"><svg class="i"><use href="#i-share"/></svg> ارسال</button><button class="btn sm" data-pcp="${p.id}"><svg class="i"><use href="#i-copy"/></svg> کپی</button><button class="btn bad sm" data-pdel="${p.id}">حذف</button></div></div>`;
+  <details class="acts"><summary>گزینه‌ها ▾</summary><div class="row"><button class="btn sm" data-pfe="${p.id}"><svg class="i"><use href="#i-edit"/></svg> ویرایش</button><button class="btn sm" data-pedit="${p.id}"><svg class="i"><use href="#i-note"/></svg> توضیحات</button><button class="btn sm" data-pcu="${p.id}"><svg class="i"><use href="#i-user"/></svg> مشتری</button><button class="btn sm" data-psh="${p.id}"><svg class="i"><use href="#i-share"/></svg> ارسال</button><button class="btn sm" data-pcp="${p.id}"><svg class="i"><use href="#i-copy"/></svg> کپی</button><button class="btn bad sm" data-pdel="${p.id}">حذف</button></div></details></div>`;
  $('#pList').innerHTML=l.length?(days.length>1?`<div class="mut" style="margin-bottom:8px">${fa(days.length)} روز — ${fa(l.length)} پرداخت — جمع کل: <b>${money(sum)}</b> تومان</div>`:'')
   +days.map(g=>{const t=g.ps.reduce((a,p)=>a+(p.amount||0),0);
    return `<div class="pday"><div class="pdh"><div><b><svg class="i"><use href="#i-cal"/></svg> ${wday(g.d)} ${fa(g.d)}</b><div class="mut">${fa(g.ps.length)} پرداخت</div></div><div class="amt">${money(t)} <small>تومان</small></div></div>${g.ps.map(item).join('')}</div>`}).join('')
@@ -1588,9 +1612,9 @@ function checkLow(){if(S.set.notif===false)return;const d=cur(),st=S.set.lowN||(
  if(fresh.length){const body=fresh.join('\n');popLow('موجودی کم: '+fresh.join('، '));sysNotify('هشدار کمبود موجودی',body)}}
 function rNotif(){const b=$('#ntBtn'),i=$('#ntInfo');
  const on=S.set.notif!==false;b.classList.toggle('on',on);
- let t=on?'اعلان داخل برنامه روشن است.':'اعلان خاموش است.';
- if(canNotif()){t+=Notification.permission==='granted'?' اعلان سیستمی گوشی هم مجاز است.':Notification.permission==='denied'?' اعلان سیستمی در تنظیمات گوشی برای این برنامه بسته است.':' برای اعلان سیستمی، مجوز لازم است (با زدن دکمه‌ی روشن یا آزمایش پرسیده می‌شود).'}
- else t+=' این برنامه‌ساز اعلان سیستمی را پشتیبانی نمی‌کند؛ فقط هشدار داخل برنامه و لرزش کار می‌کند.';
+ let t='';
+ if(on){if(!canNotif())t='این نسخه اعلان سیستمی ندارد؛ هشدار داخل برنامه و لرزش کار می‌کند.';
+ else if(Notification.permission==='denied')t='اعلان این برنامه در تنظیمات گوشی بسته است.'}
  i.textContent=t}
 async function askPerm(){if(canNotif()&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
 $('#ntBtn').onclick=async()=>{S.set.notif=S.set.notif===false;save('set');if(S.set.notif!==false){await askPerm();S.set.lowN={};save('set');checkLow()}rNotif()};
@@ -1600,9 +1624,9 @@ try{if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.servi
 document.addEventListener('click',()=>{if(S.set.notif!==false&&canNotif()&&Notification.permission==='default'){try{const r=Notification.requestPermission();r&&r.then&&r.then(rNotif)}catch(e){}}},{once:true,capture:true});
 /* ---------- ITEMS ---------- */
 function rItems(){if(typeof xtBars==='function')xtBars();$('#iList').innerHTML=S.items.length?S.items.map((it,i)=>{const r=remain(it.id,cur()),low=it.min>0&&r<it.min;
- return `<div class="item" ${low?'style="border-color:#f5c2c2;background:#fff8f8"':''}><div class="top"><b>${esc(it.name)}${low?'<span class="lowtag">کم</span>':''}</b><span class="mut">مانده فعلی: ${fa(r)}</span></div>
- <div class="row" style="margin-top:8px"><button class="btn sm" data-up="${i}"><svg class="i"><use href="#i-up"/></svg></button><button class="btn sm" data-ren="${it.id}"><svg class="i"><use href="#i-edit"/></svg> نام</button><button class="btn sm" data-op="${it.id}">اولیه: ${fa(it.open||0)}</button></div>
- <div class="row" style="margin-top:6px"><button class="btn sm" data-pr="${it.id}">قیمت: ${it.price?money(it.price):'—'}</button><button class="btn sm" data-mn="${it.id}">حداقل: ${it.min?fa(it.min):'—'}</button><button class="btn bad sm" data-del="${it.id}">حذف</button></div></div>`}).join('')
+ return `<div class="item" ${low?'style="border-color:var(--bad);background:var(--badbg)"':''}><div class="top"><b>${esc(it.name)}${low?'<span class="lowtag">کم</span>':''}</b><span class="mut">مانده فعلی: ${fa(r)}</span></div>
+ <details class="acts"><summary>گزینه‌ها ▾</summary><div class="row"><button class="btn sm" data-up="${i}"><svg class="i"><use href="#i-up"/></svg> بالا</button><button class="btn sm" data-ren="${it.id}"><svg class="i"><use href="#i-edit"/></svg> نام</button><button class="btn sm" data-op="${it.id}">اولیه: ${fa(it.open||0)}</button></div>
+ <div class="row" style="margin-top:6px"><button class="btn sm" data-pr="${it.id}">قیمت: ${it.price?money(it.price):'—'}</button><button class="btn sm" data-mn="${it.id}">حداقل: ${it.min?fa(it.min):'—'}</button><button class="btn bad sm" data-del="${it.id}">حذف</button></div></details></div>`}).join('')
  :'<div class="empty">کالایی نیست</div>'}
 $('#iAdd').onclick=()=>{const n=$('#iName').value.trim();if(!n)return toast('نام کالا را بنویسید');
  S.items.push({id:uid(),name:n,open:num($('#iOpen').value),price:num($('#iPrice').value),min:num($('#iMin').value)});save('items');
@@ -1621,7 +1645,9 @@ function migSpi(){if(S.set.spiMig)return;const ids=new Set(S.sch.map(x=>x.item))
  S.items.filter(it=>ids.has(it.id)||it.name.trim()===SPLIT_NAME).forEach(it=>{if(!S.spi.some(x=>x.id===it.id))S.spi.push({id:it.id,name:it.name,price:it.price||0})});
  S.set.spiMig=1;save('spi');save('set')}
 function rSettings(){rNotif();rBackup();rFx()}
-function rBackup(){const lb=S.set.lastBackup;$('#bInfo').innerHTML=`روزهای ثبت‌شده: ${fa(Object.keys(S.days).length)} — پرداخت‌ها: ${fa(S.pay.length)} — خروجی‌های تقسیمی: ${fa(S.sch.length)} — اشخاص: ${fa(S.people.length)}<br>آخرین پشتیبان: ${lb?fa(Math.floor((Date.now()-lb)/864e5))+' روز پیش':'هرگز'}`}
+function rBackup(){const lb=S.set.lastBackup;
+ $('#bInfo').textContent='آخرین پشتیبان: '+(lb?new Date(lb).toLocaleDateString('fa-IR'):'هنوز گرفته نشده');
+ $('#stStats').innerHTML=[['کالا',S.items.length],['مشتری',S.cust.length],['پرداخت',S.pay.length],['روز ثبت‌شده',Object.keys(S.days).length]].map(([t,n])=>`<div><b>${fa(n)}</b>${t}</div>`).join('')}
 async function doBackup(){const name=`backup-${en(today()).replace(/\//g,'-')}.json`,blob=new Blob([JSON.stringify({app:'daily-stats',v:2,data:S})],{type:'application/json'});
  const done=()=>{S.set.lastBackup=Date.now();save('set');render();toast('فایل پشتیبان ساخته شد')};
  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'پشتیبان آمار'});return done()}}catch(e){if(e&&e.name==='AbortError')return}
