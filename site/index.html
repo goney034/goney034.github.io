@@ -7,6 +7,9 @@
 <meta name="description" content="دانلود مستقیم برنامه‌های اندروید goney034، بدون نیاز به کار با GitHub">
 <link rel="icon" href="icon.webp">
 <style>
+@font-face{font-family:Rakkas;src:url(fonts/rakkas.ttf);font-display:swap}
+@font-face{font-family:Lalezar;src:url(fonts/lalezar.ttf);font-display:swap}
+@font-face{font-family:Monoton;src:url(fonts/monoton.ttf);font-display:swap}
 :root{--bg:#06101a;--card:#0d1b29;--card2:#112435;--line:#1c3347;--ctl:#5f819b;--text:#eef6fb;--sub:#9db2c2;--brand:#00d5fe;--brand-ink:#00222b;--link:#00d5fe;--focus:#ffd166}
 :root[data-theme=light]{--bg:#f2f6f9;--card:#fff;--card2:#eef3f7;--line:#d6e0e8;--ctl:#7d93a6;--text:#12202b;--sub:#53677a;--brand:#00708a;--brand-ink:#fff;--link:#00708a;--focus:#8a4b00}
 *{box-sizing:border-box}
@@ -51,14 +54,69 @@ li{margin:8px 0}
 .state{padding:40px 16px;text-align:center;color:var(--sub);border:1px dashed var(--ctl);border-radius:20px}
 footer{color:var(--sub);font-size:14px;text-align:center;margin-top:32px}
 @media (prefers-reduced-motion:no-preference){.btn,.tool{transition:filter .15s}}
+/* motion & effects */
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+h1,.brand{width:fit-content}
+.card{position:relative;background:color-mix(in srgb,var(--card) 90%,transparent)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(280px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%);transition:opacity .25s}
+.card:hover::before,.card:active::before{opacity:1}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.head img{box-shadow:0 0 0 1px var(--line)}
+.ripple{position:absolute;width:24px;height:24px;margin:-12px;border-radius:50%;background:currentColor;opacity:.35;pointer-events:none;animation:ripple .6s ease-out forwards}
+@keyframes ripple{to{transform:scale(24);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+ header,h1,.lead{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+ h1{animation-delay:.08s}.lead{animation-delay:.16s}
+ .card.enter{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.12s + .2s)}
+ .card{transition:transform .2s,opacity .2s}
+ .feat::after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;pointer-events:none;background:conic-gradient(from var(--a),transparent 60%,#fff,var(--brand),transparent);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:spin 4s linear infinite}
+ .head img{animation:float 5s ease-in-out infinite}
+ .btn:not(.alt)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);transform:translateX(-100%);animation:shine 3.5s ease-in-out infinite}
+ .btn:active,.tool:active{transform:scale(.97)}
+ details[open]>:not(summary){animation:rise .3s ease-out both}
+}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes shine{40%,100%{transform:translateX(100%)}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* day/night switch */
+.sw{position:relative;width:88px;height:44px;padding:0;border:1px solid var(--ctl);border-radius:22px;cursor:pointer;overflow:hidden;background:#7cc6f2}
+.sw[aria-checked=true]{background:#14213f}
+.sw span{position:absolute;pointer-events:none}
+.orb{left:4px;top:4px;width:34px;height:34px;border-radius:50%;background:#ffc93c;box-shadow:0 0 0 6px #ffffff40,0 0 0 12px #ffffff22}
+.sw[aria-checked=true] .orb{transform:translateX(44px) rotate(360deg);background:#e4e9f2}
+.orb i{position:absolute;border-radius:50%;background:#aab4c8;width:10px;height:10px;left:6px;top:14px;opacity:0}
+.orb i:nth-child(2){width:7px;height:7px;left:18px;top:5px}
+.orb i:nth-child(3){width:6px;height:6px;left:20px;top:22px}
+.sw[aria-checked=true] .orb i{opacity:1}
+.clouds{right:4px;top:28px;width:22px;height:14px;border-radius:14px;background:#fff;box-shadow:-14px 6px 0 #fff,10px -8px 0 -1px #fff}
+.sw[aria-checked=true] .clouds{transform:translateY(32px)}
+.stars{left:14px;top:10px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:16px 4px #fff,6px 16px 0 -.5px #fff,26px 18px #fff,22px -3px 0 -.5px #fff;transform:translateY(-32px)}
+.sw[aria-checked=true] .stars{transform:none}
+@media (prefers-reduced-motion:no-preference){
+ .sw{transition:background-color .6s}
+ .orb{transition:transform .6s cubic-bezier(.5,1.6,.4,1),background-color .6s}
+ .orb i{transition:opacity .4s .2s}
+ .clouds,.stars{transition:transform .6s cubic-bezier(.5,1.4,.4,1)}
+ .sw[aria-checked=true] .stars{animation:twinkle 2s ease-in-out infinite}
+ .sw:active .orb{scale:.9}
+}
+@keyframes twinkle{50%{opacity:.4}}
+/* display fonts for the top of the page */
+h1{font-family:Rakkas,Vazirmatn,Tahoma,sans-serif;font-weight:400;font-size:40px}
+.lead{font-family:Lalezar,Vazirmatn,Tahoma,sans-serif;font-size:17px}
+.brand{font-family:Monoton,Vazirmatn,system-ui,sans-serif;font-weight:400;font-size:24px}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
     <span class="brand">goney034</span>
     <div class="tools">
-      <button class="tool" id="theme"></button>
+      <button class="sw" id="theme" role="switch" dir="ltr"><span class="clouds"></span><span class="stars"></span><span class="orb"><i></i><i></i><i></i></span></button>
       <button class="tool" id="lang"></button>
     </div>
   </header>
@@ -89,7 +147,7 @@ const T={
 const $=s=>document.querySelector(s);
 const store=(k,v)=>{try{localStorage[k]=v}catch(e){}};
 const saved=k=>{try{return localStorage[k]}catch(e){return null}};
-let lang=saved("lang")||"fa", theme=saved("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"), data=null, failed=false;
+let lang=saved("lang")||"fa", theme=saved("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"), data=null, failed=false, entered=false;
 const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="text")e.textContent=v;else e.setAttribute(k,v)}for(const k of kids)if(k)e.append(k);return e};
 const tr=v=>typeof v==="string"?v:v[lang];
 const num=n=>new Intl.NumberFormat(lang).format(n);
@@ -122,15 +180,41 @@ function render(){
   const t=T[lang];
   document.documentElement.lang=lang;document.documentElement.dir=t.dir;document.documentElement.dataset.theme=theme;
   document.title=t.title;$("#title").textContent=t.title;$("#lead").textContent=t.lead;
-  $("#theme").textContent=theme==="dark"?"☀ "+t.theme[0]:"☾ "+t.theme[1];
+  $("#theme").setAttribute("aria-checked",theme==="dark");$("#theme").setAttribute("aria-label",t.theme[1]);
   $("#lang").textContent=t.other;
   const root=$("#apps");root.replaceChildren();
   if(!data){root.append(el("p",{class:"state",text:failed?t.error:t.loading}));return}
-  data.apps.forEach(a=>root.append(card(t,a)));
+  data.apps.forEach((a,i)=>{const c=card(t,a);if(!entered){c.style.setProperty("--i",i);c.classList.add("enter")}root.append(c)});
+  entered=true;
   $("#foot").replaceChildren(el("a",{href:"https://github.com/goney034",text:t.source})," · "+t.updated+": "+day(data.generated));
 }
-$("#theme").onclick=()=>{theme=theme==="dark"?"light":"dark";store("theme",theme);render()};
+$("#theme").onclick=e=>{
+  const flip=()=>{theme=theme==="dark"?"light":"dark";store("theme",theme);render()};
+  if(!document.startViewTransition||still.matches)return flip();
+  const b=e.currentTarget.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+  document.startViewTransition(flip).ready.then(()=>document.documentElement.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(150% at ${x}px ${y}px)`]},{duration:600,easing:"ease-in-out",pseudoElement:"::view-transition-new(root)"}));
+};
 $("#lang").onclick=()=>{lang=lang==="fa"?"en":"fa";store("lang",lang);render()};
+// card spotlight + tap ripple
+const still=matchMedia("(prefers-reduced-motion: reduce)");
+addEventListener("pointermove",e=>{const c=e.target.closest?.(".card");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--x",e.clientX-r.x+"px");c.style.setProperty("--y",e.clientY-r.y+"px")});
+addEventListener("pointerdown",e=>{const b=e.target.closest?.(".btn");if(!b||still.matches)return;const r=b.getBoundingClientRect(),d=el("span",{class:"ripple"});d.style.left=e.clientX-r.x+"px";d.style.top=e.clientY-r.y+"px";b.append(d);setTimeout(()=>d.remove(),600)});
+// background: a network of connected dots that reacts to the pointer
+(()=>{
+  const cv=$("#sky"),g=cv.getContext("2d");let W,H,P=[],m={x:-999,y:-999},raf;
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+    P=Array.from({length:Math.min(70,W*H/11000|0)},()=>({x:Math.random()*W,y:Math.random()*H,u:Math.random()*.4-.2,v:Math.random()*.4-.2}))};
+  const line=(a,b,max)=>{const k=1-Math.hypot(a.x-b.x,a.y-b.y)/max;if(k>0){g.globalAlpha=k*.45;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}};
+  const draw=()=>{g.clearRect(0,0,W,H);g.strokeStyle=g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--brand");
+    P.forEach((p,i)=>{if(!still.matches){p.x=(p.x+p.u+W)%W;p.y=(p.y+p.v+H)%H}
+      g.globalAlpha=.6;g.beginPath();g.arc(p.x,p.y,1.6,0,7);g.fill();
+      for(let j=i+1;j<P.length;j++)line(p,P[j],110);line(p,m,160)});
+    if(!still.matches)raf=requestAnimationFrame(draw)};
+  const restart=()=>{cancelAnimationFrame(raf);size();draw()};
+  addEventListener("resize",restart);still.addEventListener("change",restart);
+  addEventListener("pointermove",e=>m={x:e.clientX,y:e.clientY});addEventListener("pointerup",()=>m={x:-999,y:-999});
+  restart();$("#theme").addEventListener("click",()=>still.matches&&setTimeout(draw));
+})();
 render();
 fetch("data.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;render()}).catch(()=>{failed=true;render()});
 </script>
