@@ -314,7 +314,7 @@ function Show-Today {
 }
 
 # Umm al-Qura only covers about 1279-1456, so keep the year inside a safe range
-function Set-Year($y) { $script:year = [Math]::Max(1300, [Math]::Min(1450, [int]$y)); $YearBox.Text = "$($script:year)" }
+function Set-Year($y) { $script:year = [Math]::Max(1300, [Math]::Min(1450, [int]$y)); $YearBox.Text = Fa $script:year }
 function Read-Year {
     $digits = -join ($YearBox.Text.ToCharArray() | ForEach-Object { $n = [char]::GetNumericValue($_); if ($n -ge 0) { [int]$n } })
     Set-Year $(if ($digits.Length -eq 4) { $digits } else { $script:year })
