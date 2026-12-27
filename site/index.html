@@ -128,7 +128,7 @@ h1{font-family:Rakkas,Vazirmatn,Tahoma,sans-serif;font-weight:400;font-size:40px
 <script>
 const T={
  fa:{title:"برنامه‌های goney034",lead:"فایل نصب هر برنامه اینجا آماده است. فقط دکمه‌ی دانلود را بزنید.",
-  feat:"برنامه‌ی اصلی",download:"دانلود APK",version:"نسخه",date:"تاریخ",size:"حجم",downloads:"دانلود",
+  feat:"برنامه‌ی اصلی",download:"دانلود APK",downloadWin:"دانلود برای ویندوز",version:"نسخه",date:"تاریخ",size:"حجم",downloads:"دانلود",
   guide:"راهنمای نصب",older:"نسخه‌های قبلی",none:"هنوز نسخه‌ای منتشر نشده است.",
   loading:"در حال بارگذاری…",error:"بارگذاری فهرست برنامه‌ها ممکن نشد. صفحه را دوباره باز کنید.",
   steps:["دکمه‌ی دانلود را بزنید و فایل APK را ذخیره کنید.","فایل را از قسمت دانلودهای گوشی باز کنید.","اگر اندروید پرسید، به مرورگر یا مدیر فایل اجازه‌ی «نصب برنامه‌های ناشناس» بدهید.","اگر Play Protect هشدار داد، «More details» و بعد «Install anyway» را بزنید. دلیلش این است که برنامه از Google Play نیست.","نصب را تأیید کنید و برنامه را باز کنید."],
@@ -136,7 +136,7 @@ const T={
   updManual:"برای آپدیت، نسخه‌ی تازه را از همین صفحه دانلود و روی نسخه‌ی قبلی نصب کنید. قبل از آن اگر برنامه فایل پشتیبان دارد، پشتیبان بگیرید.",
   updated:"به‌روزرسانی فهرست",source:"کدها در GitHub",theme:["حالت روز","حالت شب"],other:"English",dir:"rtl"},
  en:{title:"goney034's apps",lead:"The install file for each app is here. Just press the download button.",
-  feat:"Main app",download:"Download APK",version:"Version",date:"Date",size:"Size",downloads:"Downloads",
+  feat:"Main app",download:"Download APK",downloadWin:"Download for Windows",version:"Version",date:"Date",size:"Size",downloads:"Downloads",
   guide:"How to install",older:"Older versions",none:"No release yet.",
   loading:"Loading…",error:"Could not load the app list. Please reopen the page.",
   steps:["Press the download button and save the APK file.","Open the file from your phone's Downloads.","If Android asks, allow your browser or file manager to \"install unknown apps\".","If Play Protect warns, tap \"More details\", then \"Install anyway\". It warns because the app is not from Google Play.","Confirm the installation and open the app."],
@@ -167,12 +167,12 @@ function card(t,app){
     app.downloads.forEach((d,i)=>c.append(el("a",{class:"btn"+(i?" alt":""),href:d.file,download:""},el("img",{src:d.icon,alt:"",width:32,height:32}),el("span",{text:tr(d.label)}),el("small",{text:mb(d.size)}))));
     c.append(guide(t,app));return c;
   }
-  const latest=app.releases[0],apk=latest&&latest.assets.find(a=>a.name.endsWith(".apk"));
+  const ext=app.asset||".apk",latest=app.releases[0],apk=latest&&latest.assets.find(a=>a.name.endsWith(ext));
   if(!apk){c.append(el("p",{class:"note",text:t.none}));return c}
   c.append(el("div",{class:"meta"},pill(t.version,latest.tag.replace(/^v/,"")),pill(t.date,day(latest.date)),pill(t.size,mb(apk.size)),pill(t.downloads,num(apk.downloads))));
-  c.append(el("a",{class:"btn",href:apk.url},"⬇ "+t.download));
-  c.append(guide(t,app));
-  const old=app.releases.slice(1).map(r=>({r,a:r.assets.find(a=>a.name.endsWith(".apk"))})).filter(x=>x.a);
+  c.append(el("a",{class:"btn",href:apk.url},"⬇ "+(app.asset?t.downloadWin:t.download)));
+  if(!app.asset)c.append(guide(t,app));
+  const old=app.releases.slice(1).map(r=>({r,a:r.assets.find(a=>a.name.endsWith(ext))})).filter(x=>x.a);
   if(old.length)c.append(el("details",{},el("summary",{text:t.older}),...old.map(({r,a})=>el("div",{class:"old"},el("a",{href:a.url,text:r.tag.replace(/^v/,"")}),el("span",{text:day(r.date)+" · "+mb(a.size)})))));
   return c;
 }

@@ -63,6 +63,25 @@
     "about": {
       "fa": "آمار روزانه‌ی انبار با تاریخ شمسی، گزارش، اعلان کمبود موجودی و پشتیبان‌گیری.",
       "en": "Daily stock stats with Jalali dates, reports, low-stock alerts and backups."
+    },
+    "tag_prefix": "daily-stats-"
+  },
+  {
+    "repo": "goney034/goney034.github.io",
+    "tag_prefix": "calendar-",
+    "asset": ".exe",
+    "name": {
+      "fa": "تقویم حبابی",
+      "en": "Bubble Calendar"
+    },
+    "icon": "calendar.svg",
+    "tagline": {
+      "fa": "تقویم شمسی شیشه‌ای برای ویندوز",
+      "en": "Glass Persian calendar for Windows"
+    },
+    "about": {
+      "fa": "حباب کنار صفحه با مناسبت‌ها، تعطیلات و یادداشت روزانه. موس را رویش ببرید تا باز شود.",
+      "en": "A bubble at the screen edge with occasions, holidays and daily notes. Hover to open."
     }
   }
 ]

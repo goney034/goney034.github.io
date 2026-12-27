@@ -1,0 +1,47 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نمونه تقویم حبابی</title>
+<style>
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Segoe UI,Tahoma,sans-serif;color:#fff;background:radial-gradient(circle at 80% 20%,#f2b63299,transparent 35%),radial-gradient(circle at 70% 80%,#38bdf8aa,transparent 40%),#1e2a44 fixed}
+p{padding:20px;max-width:240px;opacity:.8}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:14px}button:hover,button:focus-visible{background:#ffffff30}
+#bubble,#panel{position:fixed;right:8px;top:50%;transition:transform .42s cubic-bezier(.34,1.45,.64,1),opacity .2s,visibility .42s}
+#bubble{width:64px;height:64px;margin-top:-32px;border-radius:50%;border:1.5px solid #fff9;background:radial-gradient(circle at 30% 25%,#8fb4e8,#2b4a7a 55%,#101e38);line-height:1.1;box-shadow:0 10px 30px #0006}
+#bubble b{display:block;font-size:22px}#bubble small{font-size:10px}
+#panel{box-sizing:border-box;width:min(344px,calc(100vw - 16px));height:min(564px,calc(100vh - 16px));margin-top:calc(min(564px,100vh - 16px)/-2);padding:16px;border-radius:32px;display:flex;flex-direction:column;background:linear-gradient(150deg,#3a5378b0,#162642b8 45%,#0e1a30c8);backdrop-filter:blur(26px) saturate(1.4);border:1px solid #ffffff55;box-shadow:0 30px 70px #0007,inset 0 1px 0 #fff6;transform-origin:right center;transform:scale(.12);opacity:0;visibility:hidden}
+.open #panel{transform:none;opacity:1;visibility:visible}.open #bubble{opacity:0;visibility:hidden}
+header{display:flex;justify-content:space-between;align-items:center}header button{min-width:44px;height:44px;font-size:24px}#title{font-size:20px;font-weight:700;padding:0 12px}
+#sub{text-align:center;font-size:12px;opacity:.75;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.grid button{height:40px;font-size:15px;padding:0}
+.week{font-size:12px;opacity:.6;margin-bottom:4px}.ev{background:#ffffff1c!important}.hol{color:#ff8a8a!important}.today{box-shadow:inset 0 0 0 1.5px #f2b632;background:#f2b63250!important;font-weight:700}
+#info{margin-top:10px;flex:1;min-height:0;overflow:auto;border-radius:20px;background:#ffffff20;padding:10px 14px;text-align:center;font-size:13px}#info div{margin:2px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<p>نمونه‌ی آزمایشی: موس را روی حباب کنار صفحه ببر.</p>
+<div id="root"><button id="bubble" aria-label="باز کردن تقویم"></button>
+<section id="panel"><header><button id="prev" aria-label="ماه قبل">‹</button><button id="title"></button><button id="next" aria-label="ماه بعد">›</button></header><div id="sub"></div><div class="grid week"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="grid" id="days"></div><div id="info"></div></section></div>
+<script>
+const D={"solar": {"1/1": "*عید نوروز", "1/2": "*عید نوروز", "1/3": "*عید نوروز", "1/4": "*عید نوروز", "1/12": "*روز جمهوری اسلامی", "1/13": "*روز طبیعت", "1/25": "روز بزرگداشت عطار", "2/1": "روز بزرگداشت سعدی", "2/3": "روز معمار", "2/10": "روز ملی خلیج فارس", "2/11": "روز کارگر", "2/12": "روز معلم", "2/25": "روز بزرگداشت فردوسی", "2/28": "روز بزرگداشت خیام", "3/3": "سالروز آزادسازی خرمشهر", "3/14": "*رحلت امام خمینی", "3/15": "*قیام ۱۵ خرداد", "4/1": "روز اصناف", "4/10": "روز صنعت و معدن", "4/14": "روز قلم", "5/8": "روز بزرگداشت سهروردی", "5/17": "روز خبرنگار", "6/1": "روز پزشک", "6/4": "روز کارمند", "6/5": "روز داروساز", "6/27": "روز شعر و ادب فارسی", "6/31": "آغاز هفتهٔ دفاع مقدس", "7/7": "روز آتش‌نشانی", "7/8": "روز بزرگداشت مولوی", "7/13": "روز نیروی انتظامی", "7/20": "روز بزرگداشت حافظ", "8/7": "روز کوروش بزرگ", "8/13": "روز دانش‌آموز", "8/24": "روز کتاب و کتابخوانی", "9/5": "روز بسیج", "9/7": "روز نیروی دریایی", "9/16": "روز دانشجو", "9/30": "شب یلدا", "10/5": "روز ایمنی در برابر زلزله", "11/12": "بازگشت امام خمینی", "11/19": "روز نیروی هوایی", "11/22": "*پیروزی انقلاب اسلامی", "12/5": "روز مهندس", "12/15": "روز درختکاری", "12/29": "*ملی شدن صنعت نفت"}, "lunar": {"1/1": "آغاز سال هجری قمری", "1/9": "*تاسوعای حسینی", "1/10": "*عاشورای حسینی", "1/12": "شهادت امام سجاد (ع)", "2/20": "*اربعین حسینی", "2/28": "*رحلت پیامبر و شهادت امام حسن (ع)", "3/8": "*شهادت امام حسن عسکری (ع)", "3/17": "*ولادت پیامبر و امام صادق (ع)", "5/5": "ولادت حضرت زینب (س) و روز پرستار", "6/3": "*شهادت حضرت فاطمه (س)", "6/20": "ولادت حضرت فاطمه (س) و روز مادر", "7/13": "*ولادت امام علی (ع) و روز پدر", "7/27": "*مبعث پیامبر", "8/11": "ولادت حضرت علی‌اکبر (ع) و روز جوان", "8/15": "*نیمهٔ شعبان", "9/15": "ولادت امام حسن (ع)", "9/19": "شب قدر", "9/21": "*شهادت امام علی (ع)", "9/23": "شب قدر", "10/1": "*عید فطر", "10/2": "*تعطیل عید فطر", "10/25": "*شهادت امام صادق (ع)", "11/1": "ولادت حضرت معصومه (س) و روز دختر", "11/11": "ولادت امام رضا (ع)", "12/7": "شهادت امام باقر (ع)", "12/9": "روز عرفه", "12/10": "*عید قربان", "12/18": "*عید غدیر خم"}, "world": {"1/1": "آغاز سال میلادی", "3/8": "روز جهانی زن", "4/22": "روز زمین", "5/1": "روز جهانی کارگر", "6/5": "روز جهانی محیط زیست", "10/5": "روز جهانی معلم", "12/25": "کریسمس"}}, STARTS=[[0,10],[30,11],[59,12],[88,1],[118,2],[147,3],[177,4],[207,5],[236,6],[266,7],[296,8],[325,9],[355,10]];
+const $=id=>document.getElementById(id), fa=n=>Number(n).toLocaleString('fa-IR',{useGrouping:false});
+const parts=(d,cal)=>Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-'+cal,{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(d).map(p=>[p.type,parseInt(p.value)]));
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const J=d=>parts(d,'persian');
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const HM=['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه'];
+function lunar(d){const j=J(d);if(j.year===1405){const doy=(j.month<=7?(j.month-1)*31:186+(j.month-7)*30)+j.day;const [s,m]=STARTS.filter(x=>doy>=x[0]).pop();return{m,d:s?doy-s+1:doy+1}}
+ const h=parts(add(d,-1),'islamic-umalqura');return{m:h.month,d:h.day,approx:true}}
+function events(d){const j=J(d),h=lunar(d),l=[D.solar[j.month+'/'+j.day],D.lunar[h.m+'/'+h.d],D.world[(d.getMonth()+1)+'/'+d.getDate()]];if(h.m===2&&lunar(add(d,1)).m===3)l.push('*شهادت امام رضا (ع)');return l.filter(Boolean)}
+function info(d){const j=J(d),h=lunar(d);$('info').innerHTML=`<div><b>${d.toLocaleDateString('fa-IR',{weekday:'long'})} ${fa(j.day)} ${MN[j.month-1]}</b></div><div style="opacity:.75;font-size:11px">${d.toLocaleDateString('fa-IR-u-ca-gregory',{day:'numeric',month:'long',year:'numeric'})} • ${fa(h.d)} ${HM[h.m-1]}${h.approx?' (تقریبی)':''}</div>`+(events(d).map(e=>`<div style="color:${e[0]==='*'?'#ff8a8a':'#ffd27a'}">${e.replace('*','')}</div>`).join('')||'<div style="opacity:.6">مناسبتی ثبت نشده</div>')}
+const noon=()=>{const n=new Date();n.setHours(12,0,0,0);return n};
+let first;
+function month(){const j=J(first);$('title').textContent=MN[j.month-1]+' '+fa(j.year);const g=d=>d.toLocaleDateString('fa-IR-u-ca-gregory',{month:'long'});
+ const cells=[];for(let i=0;i<(first.getDay()+1)%7;i++)cells.push(document.createElement('span'));
+ let d=first;for(;J(d).month===j.month;d=add(d,1)){const x=d,b=document.createElement('button'),ev=events(x);b.textContent=fa(J(x).day);
+  b.className=[ev.length?'ev':'',x.getDay()===5||ev.some(e=>e[0]==='*')?'hol':'',x.toDateString()===new Date().toDateString()?'today':''].join(' ');b.onclick=()=>info(x);cells.push(b)}
+ $('sub').textContent=g(first)+' – '+g(add(d,-1))+' '+fa(add(d,-1).getFullYear());$('days').replaceChildren(...cells)}
+function today(){const n=noon();first=add(n,1-J(n).day);month();info(n);$('bubble').innerHTML=`<b>${fa(J(n).day)}</b><small>${MN[J(n).month-1]}</small>`}
+const step=s=>{const x=add(first,s>0?32:-1);first=add(x,1-J(x).day);month()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('title').onclick=today;
+let t;const root=$('root'),open=()=>{clearTimeout(t);if(!root.classList.contains('open')){today();root.classList.add('open')}},close=()=>{t=setTimeout(()=>root.classList.remove('open'),500)};
+$('bubble').onmouseenter=$('bubble').onclick=open;$('panel').onmouseenter=()=>clearTimeout(t);$('panel').onmouseleave=close;
+addEventListener('keydown',e=>e.key==='Escape'&&root.classList.remove('open'));
+addEventListener('pointerdown',e=>{if(!root.contains(e.target))root.classList.remove('open')});
+today();
+</script></html>

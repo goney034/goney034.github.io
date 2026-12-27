@@ -33,7 +33,7 @@ def main():
             continue
         releases = [r for r in gh(f"repos/{app['repo']}/releases?per_page=30") if not r["draft"]]
         windows_tag = app.get("windows_tag")
-        stable = [r for r in releases if not r["prerelease"]]
+        stable = [r for r in releases if not r["prerelease"] and r["tag_name"].startswith(app.get("tag_prefix", ""))]
         app["releases"] = [
             {
                 "tag": r["tag_name"],

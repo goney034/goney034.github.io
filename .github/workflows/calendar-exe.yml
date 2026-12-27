@@ -1,0 +1,51 @@
+name: Calendar EXE
+
+# Tests persian-calendar/ on Windows and builds the exe. Only main publishes a release.
+on:
+  push:
+    branches: [main, calendar-test]
+    paths: ["persian-calendar/**", ".github/workflows/calendar-exe.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+        working-directory: persian-calendar
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          powershell -NoProfile -STA -File PersianCalendar.ps1 -SelfTest
+          if ($LASTEXITCODE) { exit 1 }
+          powershell -NoProfile -STA -File PersianCalendar.ps1 -Shot "$PWD\shot.png"
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Build
+        run: |
+          Install-PackageProvider NuGet -Force -Scope CurrentUser | Out-Null
+          Install-Module ps2exe -Force -Scope CurrentUser
+          Invoke-ps2exe PersianCalendar.ps1 PersianCalendar.exe -noConsole -STA -title 'Persian Bubble Calendar'
+          $p = Start-Process .\PersianCalendar.exe -PassThru
+          Start-Sleep 15
+          if ($p.HasExited) { throw "exe exited with $($p.ExitCode)" }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: calendar
+          path: |
+            persian-calendar/PersianCalendar.exe
+            persian-calendar/shot.png
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        run: |
+          gh release create "calendar-v1.0.${{ github.run_number }}" PersianCalendar.exe --latest=false --repo "${{ github.repository }}" --title "تقویم حبابی 1.0.${{ github.run_number }}" --notes "Persian bubble calendar for Windows"
+          gh workflow run site.yml --repo "${{ github.repository }}"
