@@ -3,7 +3,7 @@ name: Calendar EXE
 # Tests persian-calendar/ on Windows and builds the exe. Publishes a release from main.
 on:
   push:
-    branches: [main]
+    branches: [main, calendar-test]
     paths: ["persian-calendar/**", ".github/workflows/calendar-exe.yml"]
   workflow_dispatch:
 
@@ -49,3 +49,10 @@ jobs:
         run: |
           gh release create "calendar-v1.0.${{ github.run_number }}" PersianCalendar.exe --latest=false --repo "${{ github.repository }}" --title "تقویم حبابی 1.0.${{ github.run_number }}" --notes "Persian bubble calendar for Windows"
           gh workflow run site.yml --repo "${{ github.repository }}"
+      - name: Keep the screenshots (test branch only)
+        if: github.ref == 'refs/heads/calendar-test'
+        run: |
+          git checkout -q -B calendar-shot
+          git add -f shot*.png
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm screenshot
+          git push -qf origin calendar-shot

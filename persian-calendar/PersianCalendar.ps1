@@ -119,16 +119,43 @@ if ($SelfTest) {
     <Grid x:Name="Header" DockPanel.Dock="Top" Background="Transparent" Cursor="SizeAll">
      <Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition/><ColumnDefinition Width="38"/></Grid.ColumnDefinitions>
      <Button x:Name="Prev" Content="‹" FontSize="24" Height="38" ToolTip="ماه قبل" AutomationProperties.Name="ماه قبل"/>
-     <Button x:Name="Title" Grid.Column="1" FontSize="20" FontWeight="Bold" Margin="24,0" ToolTip="برو به امروز"/>
+     <Button x:Name="Title" Grid.Column="1" FontSize="20" FontWeight="Bold" Margin="24,0" ToolTip="انتخاب ماه و سال"/>
      <Button x:Name="Next" Grid.Column="2" Content="›" FontSize="24" Height="38" ToolTip="ماه بعد" AutomationProperties.Name="ماه بعد"/>
     </Grid>
     <TextBlock x:Name="Sub" DockPanel.Dock="Top" HorizontalAlignment="Center" FontSize="12" Foreground="#C0FFFFFF" Margin="0,2,0,10"/>
     <UniformGrid x:Name="Week" DockPanel.Dock="Top" Columns="7"/>
-    <UniformGrid x:Name="Days" DockPanel.Dock="Top" Columns="7" Rows="6" Height="276"/>
+    <Grid DockPanel.Dock="Top" Height="276">
+     <UniformGrid x:Name="Days" Columns="7" Rows="6"/>
+     <Border x:Name="Picker" Visibility="Collapsed" Background="#FA162642" CornerRadius="20" Padding="10">
+      <DockPanel>
+       <Grid DockPanel.Dock="Top">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions>
+        <Button x:Name="YearPrev" Content="‹" FontSize="22" Height="40" AutomationProperties.Name="سال قبل"/>
+        <TextBox x:Name="YearBox" Grid.Column="1" MaxLength="4" Width="90" FontSize="18" TextAlignment="Center" VerticalAlignment="Center" Background="#20FFFFFF" Foreground="White" CaretBrush="White" BorderBrush="#50FFFFFF" AutomationProperties.Name="سال"/>
+        <Button x:Name="YearNext" Grid.Column="2" Content="›" FontSize="22" Height="40" AutomationProperties.Name="سال بعد"/>
+       </Grid>
+       <Button x:Name="TodayBtn" DockPanel.Dock="Bottom" Content="برو به امروز" Height="34" Foreground="#F2B632"/>
+       <UniformGrid x:Name="Months" Columns="3" Rows="4"/>
+      </DockPanel>
+     </Border>
+    </Grid>
     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-     <TextBlock Text="یادداشت این روز" FontSize="12" Foreground="#C0FFFFFF" Margin="6,0,0,4"/>
-     <TextBox x:Name="Note" Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxLength="2000"
-       Background="#20FFFFFF" Foreground="White" CaretBrush="White" BorderBrush="#50FFFFFF" Padding="8,6" FontSize="13" AutomationProperties.Name="یادداشت این روز"/>
+     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+      <Button x:Name="TabNote" Content="یادداشت" FontSize="12" Padding="14,4" Height="28" Width="90"/>
+      <Button x:Name="TabList" Content="چک‌لیست" FontSize="12" Height="28" Width="90" Margin="6,0,0,0"/>
+     </StackPanel>
+     <Grid Height="112">
+      <TextBox x:Name="Note" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxLength="2000"
+        Background="#20FFFFFF" Foreground="White" CaretBrush="White" BorderBrush="#50FFFFFF" Padding="8,6" FontSize="13" AutomationProperties.Name="یادداشت این روز"/>
+      <DockPanel x:Name="ListPane" Visibility="Collapsed">
+       <Grid DockPanel.Dock="Top" Margin="0,0,0,4">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="34"/></Grid.ColumnDefinitions>
+        <TextBox x:Name="NewItem" MaxLength="200" Padding="6,3" Background="#20FFFFFF" Foreground="White" CaretBrush="White" BorderBrush="#50FFFFFF" ToolTip="کار جدید را بنویس و Enter بزن" AutomationProperties.Name="کار جدید"/>
+        <Button x:Name="AddItem" Grid.Column="1" Content="+" FontSize="18" AutomationProperties.Name="افزودن کار"/>
+       </Grid>
+       <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Items"/></ScrollViewer>
+      </DockPanel>
+     </Grid>
     </StackPanel>
     <Border Background="#20FFFFFF" CornerRadius="20" Padding="14,10" Margin="0,10,0,0">
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="Info"/></ScrollViewer>
@@ -157,7 +184,7 @@ if ($SelfTest) {
 '@
 
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
-'Panel','Scale','Blur','Header','Prev','Next','Title','Sub','Week','Days','Info','Bubble','BubbleDay','BubbleMonth','Note' |
+'Panel','Scale','Blur','Header','Prev','Next','Title','Sub','Week','Days','Info','Bubble','BubbleDay','BubbleMonth','Note','Picker','YearBox','YearPrev','YearNext','TodayBtn','Months','TabNote','TabList','ListPane','NewItem','AddItem','Items' |
     ForEach-Object { Set-Variable $_ $win.FindName($_) -Scope Script }
 
 function New-Text($text, $size, $color) {
@@ -174,8 +201,59 @@ if (Test-Path $notesFile) {
     catch { Copy-Item $notesFile "$notesFile.bad" -Force }  # never overwrite notes we could not read
 }
 function Get-Key([datetime]$d) { $d.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
+$checksFile = Join-Path $env:APPDATA 'PersianBubbleCalendar.checklists.json'
+$checks = @{}
+if (Test-Path $checksFile) {
+    try { (Get-Content $checksFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $checks[$_.Name] = @($_.Value) } }
+    catch { Copy-Item $checksFile "$checksFile.bad" -Force }
+}
+function Save-Checks {
+    ConvertTo-Json $checks -Depth 4 | Set-Content "$checksFile.tmp" -Encoding UTF8
+    Move-Item "$checksFile.tmp" $checksFile -Force
+    Update-Marks
+}
+function Update-Marks { foreach ($c in $Days.Children) { if ($c.Tag) { Set-DayLabel $c } } }
+function Show-Checks {
+    $Items.Children.Clear()
+    foreach ($item in @($checks[(Get-Key $script:noteDay)])) {
+        if (-not $item) { continue }
+        $row = New-Object Windows.Controls.DockPanel
+        $del = New-Object Windows.Controls.Button
+        $del.Content = '×'; $del.Width = 26; $del.Height = 22; $del.Tag = $item; $del.ToolTip = 'حذف'
+        [Windows.Automation.AutomationProperties]::SetName($del, "حذف $($item.t)")
+        [Windows.Controls.DockPanel]::SetDock($del, 'Right')  # mirrored by RTL: shows on the left
+        $del.Add_Click({ param($s, $e)
+            $key = Get-Key $script:noteDay
+            $rest = @($checks[$key] | Where-Object { -not [object]::ReferenceEquals($_, $s.Tag) })
+            if ($rest.Count) { $checks[$key] = $rest } else { $checks.Remove($key) }
+            Save-Checks; Show-Checks
+        })
+        $box = New-Object Windows.Controls.CheckBox
+        $box.Content = $item.t; $box.IsChecked = [bool]$item.done; $box.Tag = $item; $box.Foreground = 'White'
+        $box.Opacity = if ($item.done) { 0.55 } else { 1 }
+        $box.VerticalContentAlignment = 'Center'
+        $box.Add_Click({ param($s, $e) $s.Tag.done = [bool]$s.IsChecked; $s.Opacity = if ($s.IsChecked) { 0.55 } else { 1 }; Save-Checks })
+        [void]$row.Children.Add($del); [void]$row.Children.Add($box)
+        [void]$Items.Children.Add($row)
+    }
+}
+function Add-Check {
+    $text = $NewItem.Text.Trim()
+    if (-not $text) { return }
+    $key = Get-Key $script:noteDay
+    $checks[$key] = @(@($checks[$key]) + [pscustomobject]@{ t = $text; done = $false } | Where-Object { $_ })
+    $NewItem.Text = ''
+    Save-Checks; Show-Checks
+}
+function Set-Tab($list) {
+    $ListPane.Visibility = if ($list) { 'Visible' } else { 'Collapsed' }
+    $Note.Visibility = if ($list) { 'Collapsed' } else { 'Visible' }
+    $TabList.Background = if ($list) { '#40FFFFFF' } else { 'Transparent' }
+    $TabNote.Background = if ($list) { 'Transparent' } else { '#40FFFFFF' }
+}
 function Set-DayLabel($b) {
-    $mark = if ($notes.ContainsKey((Get-Key $b.Tag))) { "`n•" } else { '' }
+    $key = Get-Key $b.Tag
+    $mark = if ($notes.ContainsKey($key) -or $checks.ContainsKey($key)) { "`n•" } else { '' }
     $b.Content = (Fa $pc.GetDayOfMonth($b.Tag)) + $mark
 }
 function Save-Note {
@@ -184,13 +262,14 @@ function Save-Note {
     if ($Note.Text.Trim()) { $notes[$key] = $Note.Text } else { $notes.Remove($key) }
     ConvertTo-Json $notes | Set-Content "$notesFile.tmp" -Encoding UTF8
     Move-Item "$notesFile.tmp" $notesFile -Force
-    foreach ($c in $Days.Children) { if ($c.Tag -and $c.Tag.Date -eq $script:noteDay.Date) { Set-DayLabel $c } }
+    Update-Marks
 }
 
 function Show-Info([datetime]$d) {
     $script:noteDay = $null  # loading a day must not save it
     $Note.Text = "$($notes[(Get-Key $d)])"
     $script:noteDay = $d
+    Show-Checks
     $h = Get-Lunar $d
     $Info.Children.Clear()
     $approx = if ($h.Approx) { ' (تقریبی)' } else { '' }
@@ -234,22 +313,60 @@ function Show-Today {
     Show-Month; Show-Info $now
 }
 
+# Umm al-Qura only covers about 1279-1456, so keep the year inside a safe range
+function Set-Year($y) { $script:year = [Math]::Max(1300, [Math]::Min(1450, [int]$y)); $YearBox.Text = "$($script:year)" }
+function Read-Year {
+    $digits = -join ($YearBox.Text.ToCharArray() | ForEach-Object { $n = [char]::GetNumericValue($_); if ($n -ge 0) { [int]$n } })
+    Set-Year $(if ($digits.Length -eq 4) { $digits } else { $script:year })
+}
+function Show-Picker($on) {
+    if (-not $on) { $Picker.Visibility = 'Collapsed'; return }
+    Set-Year $script:year
+    foreach ($b in $Months.Children) { $b.Background = if ($b.Tag -eq $script:month) { '#50F2B632' } else { 'Transparent' } }
+    $Picker.Visibility = 'Visible'
+}
+function Select-Month($m) {
+    Read-Year
+    $script:month = $m
+    Show-Picker $false
+    Show-Month
+    Show-Info $pc.ToDateTime($script:year, $m, 1, 12, 0, 0, 0)
+}
+
 function Move-Month($step) {
     $m = $script:month + $step
     if ($m -lt 1) { $m = 12; $script:year-- } elseif ($m -gt 12) { $m = 1; $script:year++ }
+    if ($script:year -lt 1300 -or $script:year -gt 1450) { $script:year -= $step; return }
     $script:month = $m
     Show-Month
 }
 
 # position: docked to the left or right screen edge
 $cfgFile = Join-Path $env:APPDATA 'PersianBubbleCalendar.json'
-function Set-Dock($side, $top) {
+function Set-Top {
+    $wa = [Windows.SystemParameters]::WorkArea
+    $top = $script:cy - $win.Height / 2  # bubble sits in the middle; the empty window may leave the screen
+    if ($script:open) { $top = [Math]::Max($wa.Top, [Math]::Min($top, $wa.Bottom - $win.Height)) }
+    $win.Top = $top
+}
+function Set-Dock($side, $cy) {
     $wa = [Windows.SystemParameters]::WorkArea
     $script:side = $side
+    $script:cy = [Math]::Max($wa.Top + 38, [Math]::Min($cy, $wa.Bottom - 38))
     $win.Left = if ($side -eq 'left') { $wa.Left } else { $wa.Right - $win.Width }
-    $win.Top = [Math]::Max($wa.Top, [Math]::Min($top, $wa.Bottom - $win.Height))
+    Set-Top
     $Bubble.HorizontalAlignment = if ($side -eq 'left') { 'Left' } else { 'Right' }
     $Panel.RenderTransformOrigin = New-Object Windows.Point $(if ($side -eq 'left') { 0 } else { 1 }), 0.5
+}
+function Save-Dock($centerX, $cy) {
+    $wa = [Windows.SystemParameters]::WorkArea
+    $side = if ($centerX -lt $wa.Left + $wa.Width / 2) { 'left' } else { 'right' }
+    Set-Dock $side $cy
+    @{ side = $script:side; cy = $script:cy } | ConvertTo-Json | Set-Content $cfgFile
+}
+function Get-Cursor($e) {
+    $m = [Windows.PresentationSource]::FromVisual($win).CompositionTarget.TransformFromDevice
+    $m.Transform($win.PointToScreen($e.GetPosition($win)))
 }
 
 # frosted glass: blurred snapshot of what is behind the panel, taken just before it opens
@@ -287,6 +404,8 @@ function Open-Panel {
     $closeTimer.Stop()
     if ($script:open) { return }
     $script:open = $true
+    $hoverTimer.Stop()
+    Set-Top
     Set-Glass
     Show-Today
     $Bubble.Visibility = 'Hidden'; $Panel.Visibility = 'Visible'
@@ -296,32 +415,67 @@ function Open-Panel {
 function Close-Panel {
     if (-not $script:open) { return }
     $script:open = $false
-    Start-Pop 1 0.12 260 { if (-not $script:open) { $Panel.Visibility = 'Collapsed'; $Bubble.Visibility = 'Visible' } }
+    Show-Picker $false
+    Start-Pop 1 0.12 260 { if (-not $script:open) { $Panel.Visibility = 'Collapsed'; Set-Top; $Bubble.Visibility = 'Visible' } }
 }
 
 $closeTimer = New-Object Windows.Threading.DispatcherTimer
 $closeTimer.Interval = [TimeSpan]::FromMilliseconds(500)
 $closeTimer.Add_Tick({
-    if ($Panel.IsMouseOver -or $win.ContextMenu.IsOpen -or ($win.IsActive -and $Note.IsKeyboardFocused)) { return }
+    if ($Panel.IsMouseOver -or $win.ContextMenu.IsOpen -or ($win.IsActive -and ($Note.IsKeyboardFocused -or $NewItem.IsKeyboardFocused -or $YearBox.IsKeyboardFocused))) { return }
     $closeTimer.Stop(); Close-Panel
 })
 
-$Bubble.Add_MouseEnter({ Open-Panel })
+# hover opens after a short pause, which leaves time to grab and drag the bubble
+$hoverTimer = New-Object Windows.Threading.DispatcherTimer
+$hoverTimer.Interval = [TimeSpan]::FromMilliseconds(350)
+$hoverTimer.Add_Tick({ $hoverTimer.Stop(); if (-not $script:drag) { Open-Panel } })
+$Bubble.Add_MouseEnter({ if (-not $script:drag) { $hoverTimer.Start() } })
+$Bubble.Add_MouseLeave({ $hoverTimer.Stop() })
+$Bubble.Add_PreviewMouseLeftButtonDown({ param($s, $e)
+    $hoverTimer.Stop()
+    $p = Get-Cursor $e
+    $script:drag = @{ X = $p.X; Y = $p.Y; Left = $win.Left; Top = $win.Top; Moved = $false }
+    [void]$Bubble.CaptureMouse()
+    $e.Handled = $true
+})
+$Bubble.Add_PreviewMouseMove({ param($s, $e)
+    if (-not $script:drag) { return }
+    $p = Get-Cursor $e
+    $dx = $p.X - $script:drag.X; $dy = $p.Y - $script:drag.Y
+    if ([Math]::Abs($dx) + [Math]::Abs($dy) -gt 6) { $script:drag.Moved = $true }
+    if ($script:drag.Moved) { $win.Left = $script:drag.Left + $dx; $win.Top = $script:drag.Top + $dy }
+})
+$Bubble.Add_PreviewMouseLeftButtonUp({ param($s, $e)
+    if (-not $script:drag) { return }
+    $moved = $script:drag.Moved
+    $script:drag = $null
+    $Bubble.ReleaseMouseCapture()
+    $e.Handled = $true
+    if (-not $moved) { Open-Panel; return }
+    $edge = if ($script:side -eq 'left') { 38 } else { $win.Width - 38 }
+    Save-Dock ($win.Left + $edge) ($win.Top + $win.Height / 2)
+})
 $Bubble.Add_Click({ Open-Panel })
 $Panel.Add_MouseEnter({ $closeTimer.Stop() })
 $Panel.Add_MouseLeave({ $closeTimer.Start() })
 $Note.Add_TextChanged({ Save-Note })
 $Prev.Add_Click({ Move-Month -1 })
 $Next.Add_Click({ Move-Month 1 })
-$Title.Add_Click({ Show-Today })
+$Title.Add_Click({ Show-Picker ($Picker.Visibility -ne 'Visible') })
+$TodayBtn.Add_Click({ Show-Picker $false; Show-Today })
+$YearPrev.Add_Click({ Read-Year; Set-Year ($script:year - 1) })
+$YearNext.Add_Click({ Read-Year; Set-Year ($script:year + 1) })
+$YearBox.Add_LostFocus({ Read-Year })
+$TabNote.Add_Click({ Set-Tab $false })
+$TabList.Add_Click({ Set-Tab $true })
+$AddItem.Add_Click({ Add-Check })
+$NewItem.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Add-Check; $e.Handled = $true } })
 $win.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Escape') { Close-Panel } })
 
 $Header.Add_MouseLeftButtonDown({
     $win.DragMove()
-    $wa = [Windows.SystemParameters]::WorkArea
-    $side = if ($win.Left + $win.Width / 2 -lt $wa.Left + $wa.Width / 2) { 'left' } else { 'right' }
-    Set-Dock $side $win.Top
-    @{ side = $script:side; top = $win.Top } | ConvertTo-Json | Set-Content $cfgFile
+    Save-Dock ($win.Left + $win.Width / 2) ($win.Top + $win.Height / 2)
 })
 
 # right-click menu
@@ -351,12 +505,27 @@ $dayTimer.Add_Tick({ if ((Get-Date).Date -ne $script:today) { Show-Today } })
 $dayTimer.Start()
 
 foreach ($n in 'ش','ی','د','س','چ','پ','ج') { [void]$Week.Children.Add((New-Text $n 12 '#90FFFFFF')) }
+for ($i = 1; $i -le 12; $i++) {
+    $b = New-Object Windows.Controls.Button
+    $b.Content = $jMonths[$i - 1]; $b.Tag = $i; $b.Margin = 2
+    $b.Add_Click({ param($s, $e) Select-Month $s.Tag })
+    [void]$Months.Children.Add($b)
+}
+Set-Tab $false
 Show-Today
 
-$side = 'right'; $top = ([Windows.SystemParameters]::WorkArea.Height - $win.Height) / 2
-if (Test-Path $cfgFile) { try { $c = Get-Content $cfgFile -Raw | ConvertFrom-Json; $side = $c.side; $top = $c.top } catch {} }
-Set-Dock $side $top
+$side = 'right'; $cy = [Windows.SystemParameters]::WorkArea.Height / 2
+if (Test-Path $cfgFile) { try { $c = Get-Content $cfgFile -Raw | ConvertFrom-Json; $side = $c.side; $cy = if ($c.cy) { $c.cy } else { $c.top + $win.Height / 2 } } catch {} }
+Set-Dock $side $cy
 
+function Save-Image($path) {
+    $win.UpdateLayout()
+    $r = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.Width), ([int]$win.Height), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+    $r.Render($win.Content)
+    $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
+    $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($r))
+    $f = [IO.File]::Create($path); $enc.Save($f); $f.Close()
+}
 if ($Shot) {  # CI smoke test: open, write a note, render to PNG, exit non-zero on any error
     $win.Add_ContentRendered({
         try {
@@ -368,11 +537,22 @@ if ($Shot) {  # CI smoke test: open, write a note, render to PNG, exit non-zero 
             $Panel.Visibility = 'Visible'; $Scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleXProperty, $null); $Scale.BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $null)
             $Blur.Background = $null
             $win.UpdateLayout()
-            $r = New-Object Windows.Media.Imaging.RenderTargetBitmap ([int]$win.Width), ([int]$win.Height), 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
-            $r.Render($win.Content)
-            $enc = New-Object Windows.Media.Imaging.PngBitmapEncoder
-            $enc.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($r))
-            $f = [IO.File]::Create($Shot); $enc.Save($f); $f.Close()
+            Save-Image $Shot
+            Set-Tab $true
+            $NewItem.Text = 'خرید نان'; Add-Check; $NewItem.Text = 'تماس با علی'; Add-Check
+            $Items.Children[0].Children[1].IsChecked = $true
+            $Items.Children[0].Children[1].RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+            $Items.Children[1].Children[0].RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Button]::ClickEvent)))
+            $list = @((Get-Content $checksFile -Raw -Encoding UTF8 | ConvertFrom-Json).(Get-Key $script:noteDay))
+            if ($list.Count -ne 1 -or -not $list[0].done) { throw "checklist not saved: $($list | ConvertTo-Json)" }
+            Save-Image ($Shot -replace '\.png$', '-list.png')
+            Show-Picker $true; $YearBox.Text = '۱۴۰۸'; Read-Year
+            if ($script:year -ne 1408) { throw "year: $($script:year)" }
+            Save-Image ($Shot -replace '\.png$', '-picker.png')
+            Select-Month 3
+            if ($Title.Content -ne (Fa 'خرداد 1408')) { throw "title: $($Title.Content)" }
+            Close-Panel; $script:open = $false; Set-Dock 'left' 50
+            if ([Math]::Abs($win.Top + $win.Height / 2 - $script:cy) -gt 1 -or $script:cy -gt 60) { throw "bubble top: $($win.Top) $($script:cy)" }
             Move-Month 1; Move-Month -1
             $script:failed = $Error.Count
             $Error | ForEach-Object { Write-Host "$_ $($_.InvocationInfo.PositionMessage)" }
